@@ -3,238 +3,365 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>My Files — Matn va Fayl Ombori</title>
+<title>Calisthenics Set Tracker</title>
 <style>
-:root{--bg:#f4f6fb;--card:#fff;--text:#172033;--muted:#687386;--line:#e7ebf2;--blue:#315efb;--blue2:#edf1ff;--green:#16845b;--red:#c92a42;--shadow:0 8px 28px rgba(25,40,75,.07)}
+:root{--bg:#f4f6fb;--card:#fff;--text:#172033;--muted:#687386;--line:#e7ebf2;--blue:#315efb;--blue2:#edf1ff;--green:#16845b;--shadow:0 8px 28px rgba(25,40,75,.07)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:var(--text)}
 .wrap{max-width:1100px;margin:0 auto;padding:28px 18px 50px}
 header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px;flex-wrap:wrap}
 h1{font-size:25px;margin:0 0 6px;letter-spacing:-.5px}
 .sub{color:var(--muted);font-size:14px}
-.badge{background:var(--card);padding:10px 14px;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);font-size:12px;font-weight:700;color:var(--blue)}
+.datebox{background:var(--card);padding:12px 15px;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.datebox label{font-size:12px;color:var(--muted);display:block;margin-bottom:6px}
+input[type=date]{border:0;background:transparent;font-size:15px;color:var(--text);outline:none;font-weight:600}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:var(--shadow)}
+.stat small{display:block;color:var(--muted);font-size:12px;margin-bottom:8px}
+.stat strong{font-size:27px}
+.stat span{font-size:13px;color:var(--muted);margin-left:5px}
 .columns{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow);min-width:0}
 .panel h2{font-size:18px;margin:0 0 4px}
 .panel .hint{font-size:12px;color:var(--muted);margin-bottom:16px}
-label{display:block;font-size:13px;font-weight:700;color:var(--text);margin:10px 0 6px}
-input[type=text],textarea{width:100%;border:1px solid var(--line);border-radius:11px;padding:11px 12px;background:#fff;color:var(--text);font-size:14px;font-family:inherit;outline:none}
-textarea{min-height:130px;resize:vertical}
-input[type=text]:focus,textarea:focus{border-color:var(--blue)}
-.drop{display:block;border:1.5px dashed #cbd5e1;border-radius:13px;padding:22px 14px;text-align:center;background:var(--bg);cursor:pointer;transition:.15s}
-.drop:hover{border-color:var(--blue);background:var(--blue2)}
-.drop strong{display:block;font-size:14px;margin-bottom:4px}
-.drop small{color:var(--muted);font-size:12px}
-input[type=file]{display:none}
-.file-name{margin-top:9px;font-size:12px;font-weight:700;color:var(--blue);word-break:break-word}
-button.primary{width:100%;margin-top:12px;border:0;background:var(--blue);color:#fff;border-radius:10px;padding:12px 14px;font-weight:700;font-size:14px;cursor:pointer}
-button.primary:hover{filter:brightness(.96)}
-button:disabled{opacity:.5;cursor:not-allowed}
-button.secondary{border:1px solid var(--line);background:#fff;color:var(--text);border-radius:10px;padding:9px 13px;font-weight:700;font-size:13px;cursor:pointer}
-button.secondary:hover{background:var(--blue2);color:var(--blue)}
-.status{font-size:12px;min-height:18px;margin-top:8px;color:var(--muted)}
-.status.ok{color:var(--green);font-weight:700}
-.status.err{color:var(--red);font-weight:700}
+.exercise{border:1px solid var(--line);border-radius:13px;padding:12px;margin:10px 0;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.ex-name{font-size:14px;font-weight:700;line-height:1.35}
+.ex-type{font-size:11px;color:var(--muted);margin-top:4px}
+.counter{display:flex;align-items:center;gap:9px;flex-shrink:0}
+.counter button{width:32px;height:32px;border:0;border-radius:10px;background:var(--blue2);color:var(--blue);font-size:20px;font-weight:700;cursor:pointer}
+.counter button:hover{filter:brightness(.96)}
+.count{min-width:22px;text-align:center;font-size:17px;font-weight:700}
+.addrow{display:flex;gap:8px;margin-top:14px}
+select,input[type=text]{min-width:0;flex:1;border:1px solid var(--line);border-radius:10px;padding:11px;background:#fff;color:var(--text);font-size:13px}
+button.primary{border:0;background:var(--blue);color:white;border-radius:10px;padding:11px 14px;font-weight:700;cursor:pointer}
+.timer-panel{margin-top:17px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.timer-panel h2{font-size:17px;margin:0 0 5px}
+.timer-hint{font-size:12px;color:var(--muted)}
+.timer-display{font-size:34px;font-weight:800;letter-spacing:1px;font-variant-numeric:tabular-nums}
+.timer-actions{display:flex;gap:8px;flex-wrap:wrap}
+.timer-secondary{border:1px solid var(--line);background:#fff;color:var(--text);border-radius:10px;padding:11px 13px;font-weight:700;cursor:pointer}
+.bottom{margin-top:17px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.save-note{font-size:12px;color:var(--green)}
 .history{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
-.list-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
-.history h2{font-size:17px;margin:0}
-.items{display:grid;gap:10px}
-.item{border:1px solid var(--line);border-radius:13px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fff}
-.item-main{min-width:0}
-.item-title{font-size:14px;font-weight:700;overflow-wrap:anywhere}
-.item-meta{font-size:12px;color:var(--muted);margin-top:3px}
-.item a{background:var(--blue2);color:var(--blue);text-decoration:none;font-size:12px;font-weight:700;padding:8px 11px;border-radius:9px;white-space:nowrap}
-.empty{color:var(--muted);font-size:13px;padding:14px;text-align:center;border:1px dashed var(--line);border-radius:12px}
-.note{margin-top:14px;font-size:12px;color:var(--muted);line-height:1.5}
-code{background:var(--blue2);color:var(--blue);padding:2px 6px;border-radius:6px;font-size:12px}
-footer{text-align:center;color:var(--muted);font-size:11px;margin-top:22px}
-@media(max-width:700px){.columns{grid-template-columns:1fr}.wrap{padding:20px 12px 35px}h1{font-size:22px}.item{flex-direction:column;align-items:flex-start}}
+.history h2{font-size:17px;margin:0 0 12px}
+.pr-panel{margin-top:17px}
+.pr-panel .hint{font-size:12px;color:var(--muted);margin:-4px 0 14px}
+.pr-inputs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pr-inputs label{font-size:13px;font-weight:700;color:var(--text)}
+.pr-inputs input{display:block;width:100%;margin-top:7px;border:1px solid var(--line);border-radius:11px;padding:12px;font-size:16px;font-weight:700;color:var(--text);background:#fff}
+.pr-summary{margin:14px 0;padding:12px 14px;background:var(--blue2);border-radius:12px;color:#2948b8;font-size:13px;line-height:1.6}
+.chart-title{margin-top:22px!important}
+.chart-wrap{width:100%;overflow:hidden}
+#repsChart{display:block;width:100%;height:240px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.legend-p{background:#315efb}.legend-f{background:#16a078}
+.history-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px}
+.day{border:1px solid var(--line);border-radius:12px;padding:11px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}
+.day button{border:0;background:var(--blue2);color:var(--blue);border-radius:8px;padding:7px 9px;font-weight:700;cursor:pointer}
+.empty{color:var(--muted);font-size:13px;padding:8px 0}
+footer{text-align:center;color:var(--muted);font-size:11px;margin-top:20px}
+@media(max-width:700px){.columns{grid-template-columns:1fr}.summary{gap:8px}.stat{padding:13px}.stat strong{font-size:23px}.wrap{padding:20px 12px 35px}h1{font-size:22px}.timer-panel{align-items:flex-start}.timer-display{font-size:30px}.pr-inputs{grid-template-columns:1fr}}
+@media(max-width:390px){.exercise{align-items:flex-start}.counter{gap:5px}.counter button{width:29px;height:29px}.addrow{flex-wrap:wrap}.addrow select{flex-basis:100%}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <div>
-      <h1>My Files</h1>
-      <div class="sub">Matn va fayl yuborish · Server bilan ishlash interfeysi</div>
-    </div>
-    <div class="badge">SERVER API TAYYOR</div>
-  </header>
+<header>
+  <div><h1>Training Tracker</h1><div class="sub">Planche · Front Lever · Kunlik setlar nazorati</div></div>
+  <div class="datebox"><label for="workDate">Mashg‘ulot sanasi</label><input id="workDate" type="date"></div>
+</header>
 
-  <div class="columns">
-    <section class="panel">
-      <h2>Matn yuborish</h2>
-      <div class="hint">Matn nomi va mazmunini kiriting — serverga saqlanadi.</div>
-      <label for="textTitle">Matn nomi</label>
-      <input id="textTitle" type="text" placeholder="Masalan: Eslatma yoki dastur">
-      <label for="textBody">Matn</label>
-      <textarea id="textBody" placeholder="Matningizni shu yerga yozing..."></textarea>
-      <button class="primary" id="sendText">Matnni saqlash</button>
-      <div class="status" id="textStatus" aria-live="polite"></div>
-    </section>
+<section class="summary">
+  <div class="stat"><small>Planche setlari</small><strong id="plancheTotal">0</strong><span>set</span></div>
+  <div class="stat"><small>Front Lever setlari</small><strong id="frontTotal">0</strong><span>set</span></div>
+  <div class="stat"><small>Kunlik jami</small><strong id="grandTotal">0</strong><span>set</span></div>
+</section>
 
-    <section class="panel">
-      <h2>Fayl yuborish</h2>
-      <div class="hint">Excel (.xlsx, .xls) yoki boshqa faylni tanlab serverga yuboring.</div>
-      <label>Fayl</label>
-      <label class="drop" for="fileInput">
-        <strong>Faylni tanlash yoki shu yerga bosing</strong>
-        <small>XLSX, XLS va boshqa fayllar</small>
-        <div class="file-name" id="fileName">Hozircha fayl tanlanmagan</div>
-      </label>
-      <input id="fileInput" type="file" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,*/*">
-      <label for="fileTitle">Fayl nomi (ixtiyoriy)</label>
-      <input id="fileTitle" type="text" placeholder="Masalan: jadval_2026.xlsx">
-      <button class="primary" id="sendFile">Faylni saqlash</button>
-      <div class="status" id="fileStatus" aria-live="polite"></div>
-    </section>
-  </div>
-
-  <section class="history">
-    <div class="list-head">
-      <h2>Saqlanganlar</h2>
-      <button class="secondary" id="refresh">Yangilash</button>
-    </div>
-    <div class="items" id="items">
-      <div class="empty">Hozircha ro‘yxat yuklanmadi.</div>
-    </div>
-    <div class="status" id="listStatus" aria-live="polite"></div>
-    <div class="note">
-      Server endpointlari: <code>POST /api/text</code>, <code>POST /api/upload</code> va <code>GET /api/files</code>.
-      Agar server boshqa manzilda bo‘lsa, <code>API_BASE</code> ga o‘sha URL ni yozing.
+<div class="columns">
+  <section class="panel">
+    <h2>Planche</h2><div class="hint">Mashqni tanlang va bajargan setlaringizni kiriting.</div>
+    <div id="plancheList"></div>
+    <div class="addrow">
+      <select id="plancheSelect" aria-label="Planche mashqini tanlash"></select>
+      <button class="primary" onclick="addExercise('planche')">+ Qo‘shish</button>
     </div>
   </section>
+  <section class="panel">
+    <h2>Front Lever</h2><div class="hint">Mashqni tanlang va bajargan setlaringizni kiriting.</div>
+    <div id="frontList"></div>
+    <div class="addrow">
+      <select id="frontSelect" aria-label="Front Lever mashqini tanlash"></select>
+      <button class="primary" onclick="addExercise('front')">+ Qo‘shish</button>
+    </div>
+  </section>
+</div>
 
-  <footer>My Files · GitHub va Server integratsiyasi</footer>
+<section class="timer-panel">
+  <div>
+    <h2>Dam olish taymeri</h2>
+    <div class="timer-hint">Setlar orasidagi tanaffus — 3 daqiqa</div>
+  </div>
+  <div class="timer-display" id="timerDisplay">03:00</div>
+  <div class="timer-actions">
+    <button class="primary" id="timerStart" onclick="startTimer()">Boshlash</button>
+    <button class="timer-secondary" onclick="pauseTimer()">To‘xtatish</button>
+    <button class="timer-secondary" onclick="resetTimer()">Qayta</button>
+  </div>
+</section>
+
+<section class="history pr-panel">
+  <h2>Kunlik reps rekordlari</h2>
+  <div class="hint">Faqat Full Planche Push-ups va Full Front Lever Pull-ups uchun kunlik natijani kiriting.</div>
+  <div class="pr-inputs">
+    <label>Full Planche Push-ups (reps)
+      <input id="plancheReps" type="number" min="0" step="1" inputmode="numeric" placeholder="Masalan: 5">
+    </label>
+    <label>Full Front Lever Pull-ups (reps)
+      <input id="frontReps" type="number" min="0" step="1" inputmode="numeric" placeholder="Masalan: 3">
+    </label>
+  </div>
+  <div class="pr-summary" id="prAnalysis">Kunlik reps natijalarini kiriting — tahlil shu yerda ko‘rinadi.</div>
+  <h2 class="chart-title">Kunlar bo‘yicha reps diagrammasi</h2>
+  <div class="chart-wrap"><canvas id="repsChart" height="240"></canvas></div>
+  <div class="legend"><span><i class="legend-p"></i>Full Planche Push-ups</span><span><i class="legend-f"></i>Full Front Lever Pull-ups</span></div>
+</section>
+
+<div class="bottom">
+  <div class="save-note" id="saveStatusNote">✓ O‘zgarishlar avtomatik saqlanadi</div>
+  <button class="primary" onclick="clearDay()">Bugungi kunni tozalash</button>
+</div>
+
+<section class="history">
+  <h2>Saqlangan kunlar</h2>
+  <div id="historyList" class="history-list"></div>
+</section>
+<footer>Ma’lumotlar ushbu qurilma va brauzer xotirasida saqlanadi (localStorage) va server bilan sinxronlanadi.</footer>
 </div>
 
 <script>
-  // Server manzilini shu yerga yozing. Masalan: https://sizning-server.com
-  // Agar HTML va API bir domenda bo‘lsa, bo‘sh qoldiring.
-  const API_BASE = "";
+const API_BASE = "";
+const TRACKER_RECORD_TITLE = "TRAINING_SET_TRACKER_DB";
+const api = path => API_BASE.replace(/\/$/, "") + path;
 
-  const $ = id => document.getElementById(id);
-  const api = path => API_BASE.replace(/\/$/, "") + path;
+const catalog = {
+  planche: [
+    "Advanced Tuck Planche Push-ups","Super Advanced Tuck Planche Push-ups",
+    "One Leg Planche Push-ups","Full Planche Push-ups",
+    "Advanced Tuck Planche Hold","Super Advanced Tuck Planche Hold",
+    "One Leg Planche Hold","Full Planche Hold","Maltese Hold"
+  ],
+  front: [
+    "Advanced Tuck Front Lever Pull-ups","Super Advanced Tuck Front Lever Pull-ups",
+    "One Leg Front Lever Pull-ups","Full Front Lever Pull-ups",
+    "Advanced Tuck Front Lever Hold","Super Advanced Tuck Front Lever Hold",
+    "One Leg Front Lever Hold","Full Front Lever Hold","One Arm Front Lever Hold"
+  ]
+};
+const STORAGE_KEY = "training_set_tracker_v1";
+let allDays = {};
+let current = {};
+const $ = id => document.getElementById(id);
+function today(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+function load(){try{allDays=JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}")}catch(e){allDays={}}}
 
-  function showStatus(id, message, type = "") {
-    const el = $(id);
-    el.textContent = message;
-    el.className = "status " + type;
-  }
-
-  $("fileInput").addEventListener("change", () => {
-    const file = $("fileInput").files[0];
-    $("fileName").textContent = file
-      ? `${file.name} (${(file.size / 1024).toFixed(1)} KB)`
-      : "Hozircha fayl tanlanmagan";
-    showStatus("fileStatus", "");
-  });
-
-  async function readResponse(response) {
-    const raw = await response.text();
-    let data = {};
-    try { data = raw ? JSON.parse(raw) : {}; } catch (_) { data = { message: raw }; }
-    if (!response.ok) throw new Error(data.message || data.error || `Server xatosi: ${response.status}`);
-    return data;
-  }
-
-  $("sendText").addEventListener("click", async () => {
-    const title = $("textTitle").value.trim() || "Yangi matn";
-    const content = $("textBody").value.trim();
-    if (!content) return showStatus("textStatus", "Avval matn yozing.", "err");
-
-    const btn = $("sendText");
-    btn.disabled = true;
-    showStatus("textStatus", "Yuborilmoqda...");
-    try {
-      const response = await fetch(api("/api/text"), {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, content, createdAt: new Date().toISOString() })
-      });
-      await readResponse(response);
-      showStatus("textStatus", "Matn serverga saqlandi ✓", "ok");
-      $("textTitle").value = "";
-      $("textBody").value = "";
-      await loadFiles();
-    } catch (err) {
-      showStatus("textStatus", "Saqlanmadi: " + err.message, "err");
-    } finally {
-      btn.disabled = false;
-    }
-  });
-
-  $("sendFile").addEventListener("click", async () => {
-    const file = $("fileInput").files[0];
-    if (!file) return showStatus("fileStatus", "Avval fayl tanlang.", "err");
-
-    const form = new FormData();
-    form.append("file", file);
-    form.append("title", $("fileTitle").value.trim() || file.name);
-
-    const btn = $("sendFile");
-    btn.disabled = true;
-    showStatus("fileStatus", "Yuklanmoqda...");
-    try {
-      const response = await fetch(api("/api/upload"), { method: "POST", body: form });
-      await readResponse(response);
-      showStatus("fileStatus", "Fayl serverga saqlandi ✓", "ok");
-      $("fileInput").value = "";
-      $("fileTitle").value = "";
-      $("fileName").textContent = "Hozircha fayl tanlanmagan";
-      await loadFiles();
-    } catch (err) {
-      showStatus("fileStatus", "Yuklanmadi: " + err.message, "err");
-    } finally {
-      btn.disabled = false;
-    }
-  });
-
-  async function loadFiles() {
-    showStatus("listStatus", "Ro‘yxat yuklanmoqda...");
-    try {
-      const response = await fetch(api("/api/files"));
-      const data = await readResponse(response);
-      const files = Array.isArray(data) ? data : (data.files || []);
-      const box = $("items");
-      box.innerHTML = "";
-      if (!files.length) {
-        box.innerHTML = '<div class="empty">Hozircha saqlangan fayl yoki matn yo‘q.</div>';
-      } else {
-        files.forEach(item => {
-          const row = document.createElement("div");
-          row.className = "item";
-          const main = document.createElement("div");
-          main.className = "item-main";
-          const title = document.createElement("div");
-          title.className = "item-title";
-          title.textContent = item.title || item.name || "Nomsiz";
-          const meta = document.createElement("div");
-          meta.className = "item-meta";
-          meta.textContent = [item.type || "Fayl", item.createdAt || item.date || ""].filter(Boolean).join(" • ");
-          main.append(title, meta);
-          row.append(main);
-          if (item.url || item.downloadUrl) {
-            const link = document.createElement("a");
-            link.href = item.url || item.downloadUrl;
-            link.textContent = "Yuklab olish";
-            link.target = "_blank";
-            link.rel = "noopener";
-            row.append(link);
-          }
-          box.append(row);
-        });
+async function syncFromServer(){
+  try{
+    const res = await fetch(api("/api/files"));
+    if(!res.ok) return;
+    const raw = await res.json();
+    const files = Array.isArray(raw) ? raw : (raw.files || []);
+    const records = files.filter(f => (f.title || f.name) === TRACKER_RECORD_TITLE);
+    if(records.length > 0){
+      const latest = records[records.length - 1];
+      let content = latest.content || latest.text || latest.body;
+      if(!content && (latest.url || latest.downloadUrl)){
+        const fRes = await fetch(latest.url || latest.downloadUrl);
+        content = await fRes.text();
       }
-      showStatus("listStatus", "");
-    } catch (err) {
-      $("items").innerHTML = '<div class="empty">Server ro‘yxatni qaytarmadi. API sozlamalarini tekshiring.</div>';
-      showStatus("listStatus", err.message, "err");
+      if(content){
+        const parsed = typeof content === "string" ? JSON.parse(content) : content;
+        if(parsed && typeof parsed === "object"){
+          allDays = parsed;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(allDays));
+          loadDate($("workDate").value || today());
+          if($("saveStatusNote")) $("saveStatusNote").textContent = "✓ Server bilan sinxronlandi";
+        }
+      }
     }
-  }
+  }catch(e){}
+}
 
-  $("refresh").addEventListener("click", loadFiles);
-  loadFiles();
+async function pushToServer(){
+  if($("saveStatusNote")) $("saveStatusNote").textContent = "Serverga saqlanmoqda...";
+  try{
+    const res = await fetch(api("/api/text"),{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        title:TRACKER_RECORD_TITLE,
+        content:JSON.stringify(allDays),
+        createdAt:new Date().toISOString()
+      })
+    });
+    if(!res.ok) throw new Error();
+    if($("saveStatusNote")) $("saveStatusNote").textContent = "✓ O‘zgarishlar serverga saqlandi";
+  }catch(e){
+    if($("saveStatusNote")) $("saveStatusNote").textContent = "✓ Lokal saqlandi (server ulanmadi)";
+  }
+}
+
+function save(){allDays[$("workDate").value]=JSON.parse(JSON.stringify(current));localStorage.setItem(STORAGE_KEY,JSON.stringify(allDays));renderHistory();updateTotals();pushToServer()}
+function fresh(){return {planche:{},front:{},records:{plancheReps:"",frontReps:""}}}
+function loadDate(date){
+  $("workDate").value=date;
+  current=allDays[date]?JSON.parse(JSON.stringify(allDays[date])):fresh();
+  if(!current.records)current.records={plancheReps:"",frontReps:""};
+  renderAll();
+}
+function populateSelects(){
+  for(const type of ["planche","front"]){
+    const s=$(type+"Select");s.innerHTML="";
+    catalog[type].forEach(name=>{const o=document.createElement("option");o.value=name;o.textContent=name;s.appendChild(o)});
+  }
+}
+function addExercise(type){
+  const name=$(type+"Select").value;if(!name)return;
+  if(current[type][name]===undefined)current[type][name]=0;
+  renderList(type);save();
+}
+function changeSet(type,name,delta){
+  current[type][name]=Math.max(0,(current[type][name]||0)+delta);
+  renderList(type);save();
+}
+function removeExercise(type,name){
+  delete current[type][name];renderList(type);save();
+}
+function renderList(type){
+  const box=$(type+"List");box.innerHTML="";
+  const entries=Object.entries(current[type]||{});
+  if(!entries.length){box.innerHTML='<div class="empty">Hozircha mashq qo‘shilmagan.</div>';return}
+  entries.forEach(([name,count])=>{
+    const row=document.createElement("div");row.className="exercise";
+    const info=document.createElement("div");
+    const title=document.createElement("div");title.className="ex-name";title.textContent=name;
+    const tag=document.createElement("div");tag.className="ex-type";tag.textContent=name.toLowerCase().includes("hold")?"Hold":"Repetition mashqi — faqat set hisoblanadi";
+    info.append(title,tag);
+    const controls=document.createElement("div");controls.className="counter";
+    const minus=document.createElement("button");minus.textContent="−";minus.setAttribute("aria-label","Setni kamaytirish");minus.onclick=()=>changeSet(type,name,-1);
+    const value=document.createElement("div");value.className="count";value.textContent=count;
+    const plus=document.createElement("button");plus.textContent="+";plus.setAttribute("aria-label","Set qo‘shish");plus.onclick=()=>changeSet(type,name,1);
+    controls.append(minus,value,plus);
+    row.append(info,controls);box.appendChild(row);
+  });
+}
+function updateTotals(){
+  const sum=obj=>Object.values(obj||{}).reduce((a,b)=>a+(Number(b)||0),0);
+  const p=sum(current.planche),f=sum(current.front);
+  $("plancheTotal").textContent=p;$("frontTotal").textContent=f;$("grandTotal").textContent=p+f;
+}
+function renderAll(){
+  renderList("planche");renderList("front");updateTotals();renderHistory();
+  $("plancheReps").value=current.records?.plancheReps ?? "";
+  $("frontReps").value=current.records?.frontReps ?? "";
+  renderPRAnalysis();drawRepsChart();
+}
+function savePR(){
+  if(!current.records)current.records={plancheReps:"",frontReps:""};
+  current.records.plancheReps=$("plancheReps").value;
+  current.records.frontReps=$("frontReps").value;
+  save();renderPRAnalysis();drawRepsChart();
+}
+function getPRDays(){
+  return Object.keys(allDays).sort().filter(date=>{
+    const r=allDays[date].records||{};
+    return r.plancheReps!=="" || r.frontReps!=="";
+  });
+}
+function renderPRAnalysis(){
+  const days=getPRDays();
+  const bestP=Math.max(0,...days.map(d=>Number(allDays[d].records?.plancheReps||0)));
+  const bestF=Math.max(0,...days.map(d=>Number(allDays[d].records?.frontReps||0)));
+  const todayP=Number(current.records?.plancheReps||0),todayF=Number(current.records?.frontReps||0);
+  const parts=[];
+  parts.push("Eng yaxshi Full Planche Push-ups: "+bestP+" reps");
+  parts.push("Eng yaxshi Full Front Lever Pull-ups: "+bestF+" reps");
+  if(todayP||todayF)parts.push("Tanlangan kun: Planche "+todayP+" · Front Lever "+todayF+" reps");
+  $("prAnalysis").textContent=parts.join("  |  ");
+}
+function drawRepsChart(){
+  const canvas=$("repsChart");if(!canvas)return;
+  const rect=canvas.getBoundingClientRect(),width=Math.max(280,rect.width),height=240,dpr=window.devicePixelRatio||1;
+  canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+  const ctx=canvas.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);
+  const dates=getPRDays();
+  if(!dates.length){ctx.fillStyle="#7b8494";ctx.font="13px Arial";ctx.textAlign="center";ctx.fillText("Reps natijalari kiritilganda diagramma chiqadi",width/2,height/2);return;}
+  const values=dates.flatMap(d=>[Number(allDays[d].records?.plancheReps||0),Number(allDays[d].records?.frontReps||0)]);
+  const max=Math.max(1,...values),left=34,right=10,top=14,bottom=38,plotH=height-top-bottom,plotW=width-left-right;
+  ctx.font="10px Arial";ctx.textAlign="right";ctx.fillStyle="#7b8494";
+  for(let i=0;i<=4;i++){const y=top+plotH-(plotH*i/4);ctx.fillText(String(Math.round(max*i/4)),left-7,y+3);ctx.strokeStyle="#e9edf4";ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(width-right,y);ctx.stroke();}
+  const groupW=plotW/dates.length,barW=Math.min(22,Math.max(5,groupW*.28));
+  dates.forEach((date,i)=>{
+    const r=allDays[date].records||{},p=Number(r.plancheReps||0),f=Number(r.frontReps||0),cx=left+groupW*(i+.5);
+    const hp=p/max*plotH,hf=f/max*plotH;
+    ctx.fillStyle="#315efb";ctx.fillRect(cx-barW-2,top+plotH-hp,barW,hp);
+    ctx.fillStyle="#16a078";ctx.fillRect(cx+2,top+plotH-hf,barW,hf);
+    ctx.fillStyle="#697386";ctx.textAlign="center";ctx.font="9px Arial";
+    const label=date.slice(5).replace("-","/");
+    ctx.fillText(label,cx,height-16);
+    if(dates.length<=12){ctx.fillStyle="#315efb";ctx.fillText(String(p),cx-barW/2-2,Math.max(10,top+plotH-hp-4));ctx.fillStyle="#16a078";ctx.fillText(String(f),cx+barW/2+2,Math.max(10,top+plotH-hf-4));}
+  });
+}
+$("plancheReps").addEventListener("input",savePR);
+$("frontReps").addEventListener("input",savePR);
+window.addEventListener("resize",drawRepsChart);
+function renderHistory(){
+  const box=$("historyList");box.innerHTML="";
+  const dates=Object.keys(allDays).sort().reverse();
+  if(!dates.length){box.innerHTML='<div class="empty">Hali saqlangan kunlar yo‘q.</div>';return}
+  dates.forEach(date=>{
+    const d=allDays[date],p=Object.values(d.planche||{}).reduce((a,b)=>a+Number(b||0),0),f=Object.values(d.front||{}).reduce((a,b)=>a+Number(b||0),0);
+    const row=document.createElement("div");row.className="day";
+    const label=document.createElement("span");label.textContent=date+" · "+(p+f)+" set";
+    const btn=document.createElement("button");btn.textContent="Ochish";btn.onclick=()=>loadDate(date);
+    row.append(label,btn);box.append(row);
+  });
+}
+let timerSeconds = 180;
+let timerInterval = null;
+function paintTimer(){
+  const m=String(Math.floor(timerSeconds/60)).padStart(2,"0");
+  const s=String(timerSeconds%60).padStart(2,"0");
+  $("timerDisplay").textContent=m+":"+s;
+}
+function startTimer(){
+  if(timerInterval || timerSeconds<=0)return;
+  $("timerStart").textContent="Davom etmoqda";
+  timerInterval=setInterval(()=>{
+    timerSeconds=Math.max(0,timerSeconds-1);
+    paintTimer();
+    if(timerSeconds===0){
+      clearInterval(timerInterval);timerInterval=null;
+      $("timerStart").textContent="Tugadi!";
+      if("vibrate" in navigator)navigator.vibrate([250,120,250]);
+    }
+  },1000);
+}
+function pauseTimer(){
+  if(timerInterval){clearInterval(timerInterval);timerInterval=null;}
+  $("timerStart").textContent="Davom ettirish";
+}
+function resetTimer(){
+  if(timerInterval){clearInterval(timerInterval);timerInterval=null;}
+  timerSeconds=180;paintTimer();$("timerStart").textContent="Boshlash";
+}
+function clearDay(){
+  if(!confirm("Tanlangan kunning barcha setlarini tozalaysizmi?"))return;
+  current=fresh();renderAll();save();
+}
+$("workDate").addEventListener("change",e=>loadDate(e.target.value));
+load();populateSelects();loadDate(today());paintTimer();syncFromServer();
 </script>
 </body>
 </html>
-
