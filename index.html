@@ -111,16 +111,25 @@ button:active,.preset-btn:active{transform:scale(.95)}
 .rank-note{font-size:11px;margin:10px 0 0;position:relative;z-index:1}
 </style></head>
 <body>
+<!-- Firebase Google Auth Gate (2 allowed Gmails) -->
+<div id="firebaseGoogleGate" style="position:fixed;inset:0;z-index:2147483647;background:rgba(8,15,32,0.96);display:none;align-items:center;justify-content:center;padding:18px;font-family:system-ui,Arial,sans-serif;color:#edf4ff;">
+  <div style="width:min(420px,100%);background:#111c32;border:1px solid #345078;border-radius:18px;padding:24px;text-align:center;box-shadow:0 18px 60px rgba(0,0,0,0.65);">
+    <h2 style="margin:0 0 8px;font-size:22px;">Mardon Online Coaching</h2>
+    <p id="statusText" style="margin:0 0 18px;font-size:14px;color:#b4c5df;">Davom etish uchun ruxsat berilgan Gmail bilan kiring.</p>
+    <button id="googleLoginBtn" type="button" style="width:100%;padding:12px 18px;border:0;border-radius:10px;background:#4285F4;color:#fff;font-size:15px;font-weight:700;cursor:pointer;">Google orqali kirish</button>
+  </div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+<script>
+(function(){
+  const firebaseConfig = {
+    apiKey: "BU_YERGA_API_KEY_Yozasiz",
+    authDomain: "mardon-3e089.firebaseapp.com",
+    projectId: "mardon-3e089",
+    storageBucket: "mardon-3e089.appspot.com",
+    messagingSenderId: "7640995699",
+    appId: "1:7640995699:web:6473e90..."
+  };
 
-<style>
-#authGate{position:fixed;inset:0;z-index:99999;background:linear-gradient(145deg,#08111f,#14243b);display:flex;align-items:center;justify-content:center;padding:18px;font-family:inherit;color:#eef5ff}
-#authGate[hidden],#adminModal[hidden]{display:none!important}
-.auth-box{width:min(430px,100%);background:#101d30;border:1px solid #ffffff25;border-radius:22px;padding:25px;box-shadow:0 18px 70px #0009}
-.auth-box h2{margin:0 0 8px;font-size:25px}.auth-box p{color:#aebed2;font-size:13px;line-height:1.5}
-.auth-box label{display:block;margin:13px 0 5px;font-size:13px;color:#d8e5f5}
-.auth-box input{width:100%;padding:13px;border-radius:11px;border:1px solid #ffffff30;background:#081321;color:white;box-sizing:border-box}
-.auth-actions{display:flex;gap:9px;margin-top:16px;flex-wrap:wrap}.auth-actions button,#adminOpen{border:0;border-radius:11px;padding:11px 15px;background:#4f8cff;color:white;font-weight:700;cursor:pointer}
-#authError{color:#ff9b9b;min-height:18px;font-size:13px;margin-top:10px}
-#adminOpen{position:fixed;z-index:9998;top:12px;right:12px;box-shadow:0 4px 18px #0004}
-#authLogout{position:absolute;z-index:20;top:8px;right:8px;border:0;border-radius:8px;padding:5px 8px;background:#26384f;color:#fff;font-size:11px;line-height:1.2;font-weight:700;opacity:.78;cursor:pointer}
-#adminModal{position:fixed;inset:0;z-index:100000;background:#020812d9;display:flex;align-items:c
+  const allowedEmails 
