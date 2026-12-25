@@ -835,42 +835,142 @@ let url=c.toDataURL("image/png");$("preview").src=url;$("preview").hidden=false;
   const ACTIVE_KEY = "ct_auth_active_user_v1";
   const AUTH_KEY = "ct_auth_accounts_v1";
   const localKey = (u, k) => "ct_user_" + u + "__" + k;
+
   let syncQueue = Promise.resolve();
   let lastLocalWriteAt = 0;
+  let cloudUsersCache = [];
 
   function parseJSON(value) {
+    if (value && typeof value === "object") return value;
     try { return JSON.parse(value || "{}"); } catch (_) { return {}; }
+  }
+
+  function sumTrackerSets(trackerObj, filterFn) {
+    if (!trackerObj || typeof trackerObj !== "object") return 0;
+    let total = 0;
+    Object.entries(trackerObj).forEach(([dateStr, day]) => {
+      if (filterFn && !filterFn(dateStr)) return;
+      if (!day || !day.sets) return;
+      ["planche", "front", "gym"].forEach(group => {
+        const gObj = day.sets[group];
+        if (!gObj || typeof gObj !== "object") return;
+        total += Object.values(gObj).reduce((acc, v) => acc + (Number(v) || 0), 0);
+      });
+    });
+    return total;
   }
 
   function applyCloudSnapshot(username, cloud) {
     if (!cloud) return;
+    const trackerStr = typeof cloud.tracker === "string"
+      ? cloud.tracker
+      : JSON.stringify(cloud.tracker || {});
+    const profileStr = typeof cloud.profile === "string"
+      ? cloud.profile
+      : JSON.stringify(cloud.profile || {});
+
     let changed = false;
-    if (typeof cloud.tracker === "string") {
-      const key = localKey(username, "calisthenicsTrackerV2");
-      if (rawGet.call(localStorage, key) !== cloud.tracker) {
-        rawSet.call(localStorage, key, cloud.tracker);
-        changed = true;
-      }
+    const tKey = localKey(username, "calisthenicsTrackerV2");
+    const pKey = localKey(username, "calisthenicsAthleteProfile");
+
+    if (rawGet.call(localStorage, tKey) !== trackerStr) {
+      rawSet.call(localStorage, tKey, trackerStr);
+      changed = true;
     }
-    if (typeof cloud.profile === "string") {
-      const key = localKey(username, "calisthenicsAthleteProfile");
-      if (rawGet.call(localStorage, key) !== cloud.profile) {
-        rawSet.call(localStorage, key, cloud.profile);
-        changed = true;
-      }
+    if (rawGet.call(localStorage, pKey) !== profileStr) {
+      rawSet.call(localStorage, pKey, profileStr);
+      changed = true;
     }
+
     if (changed && rawGet.call(localStorage, ACTIVE_KEY) === username) {
       try {
-        if (typeof db !== "undefined" && typeof cloud.tracker === "string") db = parseJSON(cloud.tracker);
+        if (typeof db !== "undefined") db = parseJSON(trackerStr);
         if (typeof syncCustomExercises === "function") syncCustomExercises();
         if (typeof refreshRecordFilter === "function") refreshRecordFilter();
         if (typeof loadProfile === "function") loadProfile();
         if (typeof renderCustomExerciseList === "function") renderCustomExerciseList();
         if (typeof render === "function") render();
         if (typeof paintAvatar === "function") paintAvatar();
-      } catch (e) { console.error("Cloud data apply:", e); }
+      } catch (e) {
+        console.error("Cloud data apply:", e);
+      }
     }
   }
+
+  window.__renderCloudLeaderboard = function () {
+    const list = document.getElementById("globalRankList");
+    if (!list) return;
+
+    const period = (typeof selectedRankPeriod !== "undefined" ? selectedRankPeriod : "all");
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const monday = new Date(today);
+    monday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
+
+    const inPeriod = (dateStr) => {
+      if (period === "all") return true;
+      const d = new Date(dateStr + "T00:00:00");
+      if (Number.isNaN(d.getTime())) return false;
+      if (period === "year") return d.getFullYear() === now.getFullYear();
+      if (period === "month") return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+      if (period === "week") return d >= monday && d <= today;
+      return true;
+    };
+
+    const active = rawGet.call(localStorage, ACTIVE_KEY) || "";
+    const rows = cloudUsersCache.map(u => ({
+      username: u.username,
+      name: u.displayName || u.username,
+      total: sumTrackerSets(u.tracker, inPeriod)
+    }));
+
+    rows.sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
+
+    const periodLabels = { all: "All time", year: "Joriy yil", month: "Joriy oy", week: "Joriy hafta" };
+    const heading = document.querySelector("#globalRankCard .global-rank-heading p");
+    if (heading) heading.textContent = (periodLabels[period] || "All time") + " bo‘yicha jami setlar";
+
+    document.querySelectorAll("[data-rank-period]").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.rankPeriod === period);
+    });
+
+    if (!rows.length) {
+      list.innerHTML = '<p class="muted">Hozircha foydalanuvchilar yo‘q.</p>';
+      return;
+    }
+
+    const ranks = (typeof monthlyRanks !== "undefined" && Array.isArray(monthlyRanks))
+      ? monthlyRanks
+      : [{ name: "Bronze", min: 0 }];
+    const levelColors = {
+      Bronze: "#8a4b22", Silver: "#526579", Gold: "#946200", Platinum: "#087e83",
+      Diamond: "#1766b3", Pro: "#6841b5", Elite: "#b43c20", Conqueror: "#8a641f",
+      Monster: "#26733b", Legend: "#a12c66", GOAT: "#9b5a00"
+    };
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    list.innerHTML = rows.map((user, index) => {
+      const me = user.username === active;
+      const medal = index === 0 ? "🥇" : index === 1 ? "🥈" : index === 2 ? "🥉" : (index + 1);
+      let levelIndex = 0;
+      ranks.forEach((r, i) => { if (user.total >= r.min) levelIndex = i; });
+      const level = ranks[levelIndex].name;
+      return `<div class="global-rank-row${me ? " is-me" : ""}">
+        <div class="global-rank-position">${medal}</div>
+        <div class="global-rank-user"><b>${esc(user.name)}${me ? " · Siz" : ""}</b><small>${index + 1}-o‘rin</small></div>
+        <div class="global-rank-total">${user.total} set <span class="global-rank-level" style="color:${levelColors[level] || "#334155"};background:#fff">${level}</span></div>
+      </div>`;
+    }).join("");
+  };
+
+  const origRenderLeaderboard = window.renderGlobalLeaderboard;
+  window.renderGlobalLeaderboard = function () {
+    if (cloudUsersCache.length) {
+      window.__renderCloudLeaderboard();
+    } else if (typeof origRenderLeaderboard === "function") {
+      origRenderLeaderboard();
+    }
+  };
 
   window.__firestoreCreateUser = async (username, password) => {
     try {
@@ -881,7 +981,6 @@ let url=c.toDataURL("image/png");$("preview").src=url;$("preview").hidden=false;
       await setDoc(doc(fsDb, "ct_data", username), {
         tracker: "{}", profile: "{}", updatedAt: new Date().toISOString()
       });
-      await window.__firestoreRefreshLeaderboard();
       return { ok: true };
     } catch (e) {
       console.error("Create user:", e);
@@ -901,7 +1000,6 @@ let url=c.toDataURL("image/png");$("preview").src=url;$("preview").hidden=false;
       const key = localStorage.key(i);
       if (key && key.startsWith("ct_user_" + username + "__")) rawRemove.call(localStorage, key);
     }
-    await window.__firestoreRefreshLeaderboard();
   };
 
   window.__firestoreLogin = async (username, password) => {
@@ -934,66 +1032,44 @@ let url=c.toDataURL("image/png");$("preview").src=url;$("preview").hidden=false;
     ).catch(e => console.error("Firebase saqlash xatosi:", e));
   };
 
-  window.__firestoreGetLeaderboard = async () => {
-    const [usersSnap, dataSnap] = await Promise.all([
-      getDocs(collection(fsDb, "ct_users")), getDocs(collection(fsDb, "ct_data"))
-    ]);
-    const dataMap = {};
-    dataSnap.forEach(d => dataMap[d.id] = d.data() || {});
-    const rows = [];
-    usersSnap.forEach(d => {
-      const user = d.data() || {};
-      if (user.role === "admin") return;
-      const cloud = dataMap[d.id] || {};
+  const unsubAllData = onSnapshot(collection(fsDb, "ct_data"), snap => {
+    const active = rawGet.call(localStorage, ACTIVE_KEY);
+    const usersMap = {};
+    const nextCache = [];
+
+    snap.forEach(d => {
+      const username = d.id;
+      const cloud = d.data() || {};
+      usersMap[username] = { role: "user" };
+
       const tracker = parseJSON(cloud.tracker);
       const profile = parseJSON(cloud.profile);
-      rows.push({
-        username: d.id,
-        displayName: (profile.nickname || profile.name || d.id).toString(),
-        tracker,
-        profileRaw: typeof cloud.profile === "string" ? cloud.profile : "{}"
-      });
+      const displayName = (profile.nickname || profile.name || username).toString();
+
+      nextCache.push({ username, displayName, tracker, profile });
+
+      if (username === active) {
+        if (!snap.metadata.hasPendingWrites && Date.now() - lastLocalWriteAt >= 1200) {
+          applyCloudSnapshot(username, cloud);
+        }
+      } else {
+        rawSet.call(localStorage, localKey(username, "calisthenicsTrackerV2"), JSON.stringify(tracker));
+        rawSet.call(localStorage, localKey(username, "calisthenicsAthleteProfile"), JSON.stringify(profile));
+      }
     });
-    return rows;
-  };
 
-  window.__firestoreRefreshLeaderboard = async () => {
-    try {
-      const rows = await window.__firestoreGetLeaderboard();
-      const users = {};
-      const activeUser = rawGet.call(localStorage, ACTIVE_KEY);
-      rows.forEach(row => {
-        users[row.username] = { role: "user" };
-        if (row.username === activeUser) return;
-        rawSet.call(localStorage, localKey(row.username, "calisthenicsTrackerV2"), JSON.stringify(row.tracker || {}));
-        rawSet.call(localStorage, localKey(row.username, "calisthenicsAthleteProfile"), row.profileRaw || "{}");
-      });
-      rawSet.call(localStorage, AUTH_KEY, JSON.stringify({ users }));
-      if (typeof renderGlobalLeaderboard === "function") renderGlobalLeaderboard();
-    } catch (e) { console.error("Leaderboard sync:", e); }
-  };
+    cloudUsersCache = nextCache;
+    rawSet.call(localStorage, AUTH_KEY, JSON.stringify({ users: usersMap }));
 
-  const activeUser = rawGet.call(localStorage, ACTIVE_KEY);
-  let unsubData = null;
-  if (activeUser && activeUser !== "__locked__") {
-    const dataRef = doc(fsDb, "ct_data", activeUser);
-    try {
-      const snap = await getDoc(dataRef);
-      if (snap.exists()) applyCloudSnapshot(activeUser, snap.data());
-    } catch (e) { console.error("Initial cloud load:", e); }
-    unsubData = onSnapshot(dataRef, snap => {
-      if (!snap.exists() || snap.metadata.hasPendingWrites) return;
-      if (Date.now() - lastLocalWriteAt < 1500) return;
-      applyCloudSnapshot(activeUser, snap.data());
-    }, e => console.error("Cloud listener:", e));
-  }
+    if (typeof renderMonthlyRank === "function") renderMonthlyRank();
+    window.__renderCloudLeaderboard();
+  }, e => console.error("All data listener:", e));
 
   window.__firebaseReady = Promise.resolve(true);
   window.dispatchEvent(new Event("firestore-ready"));
 
-  window.__firestoreRefreshLeaderboard();
   window.addEventListener("beforeunload", () => {
-    if (typeof unsubData === "function") unsubData();
+    if (typeof unsubAllData === "function") unsubAllData();
   });
 </script>
 
