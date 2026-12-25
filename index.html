@@ -300,7 +300,7 @@ button:active,.preset-btn:active{transform:scale(.95)}
   <div class="hero-title"><span class="eyebrow">YOUR TRAINING SPACE</span><h2>Har bir set —<br><em>maqsad sari qadam.</em></h2><p>Planche va Front Lever mashg‘ulotlaringni boshqar.</p></div>
  </div></header>
 <nav class="app-nav wrap"><button class="nav-btn active" data-page="training">◈ &nbsp; Mashg‘ulot</button><button class="nav-btn" data-page="profile">◎ &nbsp; Profil</button></nav>
-<main class="wrap"> 
+<main class="wrap">
  <section id="trainingPage">
  <div class="top">
   <div class="card date"><b>Sana:</b><input type="date" id="date"><button class="secondary" id="today">Bugun</button></div>
@@ -345,7 +345,6 @@ button:active,.preset-btn:active{transform:scale(.95)}
  <section class="card section"><h2>Natijalar</h2>
   <div class="period-controls" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 14px"><label class="muted">Davrni tanlang<select id="resultPeriod"><option value="week">Haftalik</option><option value="month" selected>Oylik</option><option value="year">Yillik</option></select></label><label class="muted">Sana / yil uchun tayanch sana<input type="date" id="resultDate"></label></div>
   <h3>Rekordlar — har kunlik natija</h3><select id="filter"></select><div id="recPlot"></div>
-  
   <h3>Gym mashqlari — reps va kg</h3><select id="gymKgFilter" aria-label="Gym mashqini tanlang"></select><div class="muted" style="display:flex;gap:18px;flex-wrap:wrap;margin:8px 0"><span>🔵 Reps — takrorlar soni</span><span>🟢 Kg — ko‘tarilgan vazn</span></div><h4 style="margin:8px 0">Reps — har kunlik</h4><div id="gymRepsPlot" class="daily-gym-chart"></div><h4 style="margin:14px 0 8px">Kg — har kunlik</h4><div id="gymKgPlot" class="daily-gym-chart"></div><p class="muted">Reps va kg alohida grafiklarda ko‘rsatiladi — shkalalar aralashmaydi. Haftalik va oylikda har kun, yillikda har oy natijasi chiqadi. Nuqtani bossangiz, aniq sana va qiymat ko‘rinadi.</p>
   <h3>Tana vazni (kg)</h3><div id="weightPlot"></div>
   <div class="actions"><button id="imgBtn">Grafiklarni rasm qilib yuklab olish</button></div><img id="preview" alt="Grafiklar rasmi" style="width:100%;margin-top:10px" hidden>
@@ -430,6 +429,40 @@ const names={
  ["Full Front Lever Hold","hold"],["One Leg Front Lever Hold","hold"],["Super Adv Tuck Front Lever Hold","hold"],["Adv Tuck Front Lever Hold","hold"]]};
 const $=x=>document.getElementById(x);
 const dateISO=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+function parseDateKey(dateStr){
+ if(!dateStr||typeof dateStr!=="string")return null;
+ const m=dateStr.trim().match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
+ if(!m)return null;
+ const y=Number(m[1]),mo=Number(m[2])-1,d=Number(m[3]);
+ const dt=new Date(y,mo,d);
+ if(dt.getFullYear()!==y||dt.getMonth()!==mo||dt.getDate()!==d)return null;
+ return dt;
+}
+function sumTrackerSetsByPeriod(trackerObj,period="all",now=new Date()){
+ if(!trackerObj||typeof trackerObj!=="object")return 0;
+ const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+ const monday=new Date(today);monday.setDate(today.getDate()-((today.getDay()+6)%7));
+ const sunday=new Date(monday);sunday.setDate(monday.getDate()+6);sunday.setHours(23,59,59,999);
+ const curYear=now.getFullYear(),curMonth=now.getMonth();
+ let total=0;
+ Object.entries(trackerObj).forEach(([dateStr,day])=>{
+  if(!day||!day.sets||typeof day.sets!=="object")return;
+  if(period!=="all"){
+   const dt=parseDateKey(dateStr);
+   if(!dt)return;
+   if(period==="year"&&dt.getFullYear()!==curYear)return;
+   if(period==="month"&&(dt.getFullYear()!==curYear||dt.getMonth()!==curMonth))return;
+   if(period==="week"&&(dt<monday||dt>sunday))return;
+  }
+  ["planche","front","gym"].forEach(group=>{
+   const gObj=day.sets[group];
+   if(!gObj||typeof gObj!=="object")return;
+   total+=Object.values(gObj).reduce((a,v)=>a+(Number.isFinite(Number(v))?Number(v):0),0);
+  });
+ });
+ return total;
+}
+window.sumTrackerSetsByPeriod=sumTrackerSetsByPeriod;
 let db=JSON.parse(localStorage.getItem("calisthenicsTrackerV2")||"{}");
 $("date").value=dateISO(new Date());
 const profileKey="calisthenicsAthleteProfile";
@@ -554,15 +587,8 @@ const monthlyRanks=[
  {name:"Legend",min:1250},{name:"GOAT",min:1500}
 ];
 function renderMonthlyRank(){
- const now=new Date(),year=now.getFullYear(),month=now.getMonth();
- let total=0;
- Object.entries(db).forEach(([date,day])=>{
-  const d=new Date(date+"T00:00:00");
-  if(d.getFullYear()!==year||d.getMonth()!==month||!day||!day.sets)return;
-  let daily=0;
-  ["planche","front","gym"].forEach(g=>{daily+=Object.values(day.sets[g]||{}).reduce((a,v)=>a+(Number(v)||0),0)});
-  total+=daily;
- });
+ const now=new Date();
+ const total=sumTrackerSetsByPeriod(db,"month",now);
  let index=0;
  monthlyRanks.forEach((r,i)=>{if(total>=r.min)index=i;});
  const rank=monthlyRanks[index].name;
@@ -597,9 +623,8 @@ let selectedRankPeriod="all";
 function renderGlobalLeaderboard(){
  const list=$("globalRankList");if(!list)return;
  let accounts={};try{accounts=JSON.parse(localStorage.getItem("ct_auth_accounts_v1")||'{"users":{}}').users||{}}catch(e){}
- const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
- const monday=new Date(today);monday.setDate(today.getDate()-((today.getDay()+6)%7));
- const sunday=new Date(monday);sunday.setDate(monday.getDate()+6);
+ const now=new Date();
+ const period=window.selectedRankPeriod||selectedRankPeriod||"all";
  const rows=[];
  Object.keys(accounts).forEach(username=>{
   const account=accounts[username];if(!account||account.role==="admin")return;
@@ -608,31 +633,16 @@ function renderGlobalLeaderboard(){
   let userDb={},userProfile={};
   try{userDb=JSON.parse(localStorage[dbKey]||"{}")||{}}catch(e){}
   try{userProfile=JSON.parse(localStorage[profileKeyForUser]||"{}")||{}}catch(e){}
-  let total=0;
-  Object.entries(userDb).forEach(([date,day])=>{
-   if(!day||!day.sets)return;
-   if(selectedRankPeriod!=="all"){
-    const m=String(date||"").trim().match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
-    if(!m)return;
-    const d=new Date(Number(m[1]),Number(m[2])-1,Number(m[3]));
-    if(Number.isNaN(d.getTime()))return;
-    if(selectedRankPeriod==="year"&&d.getFullYear()!==now.getFullYear())return;
-    if(selectedRankPeriod==="month"&&(d.getFullYear()!==now.getFullYear()||d.getMonth()!==now.getMonth()))return;
-    if(selectedRankPeriod==="week"&&(d<monday||d>sunday))return;
-   }
-   ["planche","front","gym"].forEach(group=>{
-    total+=Object.values(day.sets[group]||{}).reduce((sum,value)=>sum+(Number(value)||0),0);
-   });
-  });
+  const total=sumTrackerSetsByPeriod(userDb,period,now);
   rows.push({username,name:(userProfile.nickname||userProfile.name||username).toString(),total});
  });
  rows.sort((a,b)=>b.total-a.total||a.name.localeCompare(b.name));
  const active=localStorage.getItem("ct_auth_active_user_v1")||"";
  const periodLabels={all:"All time",year:"Joriy yil",month:"Joriy oy",week:"Joriy hafta"};
- const periodText=periodLabels[selectedRankPeriod]||"All time";
+ const periodText=periodLabels[period]||"All time";
  const heading=document.querySelector("#globalRankCard .global-rank-heading p");
  if(heading)heading.textContent=periodText+" bo‘yicha jami setlar";
- document.querySelectorAll("[data-rank-period]").forEach(btn=>btn.classList.toggle("active",btn.dataset.rankPeriod===selectedRankPeriod));
+ document.querySelectorAll("[data-rank-period]").forEach(btn=>btn.classList.toggle("active",btn.dataset.rankPeriod===period));
  if(!rows.length){list.innerHTML='<p class="muted">Hozircha foydalanuvchilar yo‘q.</p>';return;}
  list.innerHTML=rows.map((user,index)=>{
   const me=user.username===active;
@@ -647,10 +657,12 @@ document.addEventListener("click",event=>{
  const btn=event.target.closest("[data-rank-period]");
  if(!btn)return;
  selectedRankPeriod=btn.dataset.rankPeriod;
- renderGlobalLeaderboard();
+ window.selectedRankPeriod=selectedRankPeriod;
+ if(typeof window.__renderCloudLeaderboard==="function")window.__renderCloudLeaderboard();
+ else renderGlobalLeaderboard();
 });
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
-function render(){renderMonthlyRank();renderGlobalLeaderboard();let hidden=prof().hiddenBaseCategories||[];$("planchePanel").hidden=hidden.includes("planche");$("frontPanel").hidden=hidden.includes("front");let p=count("planche"),f=count("front"),gp=goal("planche"),gf=goal("front");
+function render(){renderMonthlyRank();if(typeof window.__renderCloudLeaderboard==="function")window.__renderCloudLeaderboard();else renderGlobalLeaderboard();let hidden=prof().hiddenBaseCategories||[];$("planchePanel").hidden=hidden.includes("planche");$("frontPanel").hidden=hidden.includes("front");let p=count("planche"),f=count("front"),gp=goal("planche"),gf=goal("front");
 document.querySelectorAll(".tablehead>.side").forEach((el,i)=>{let t=(i?gf:gp)+" set";el.querySelector(".pill").textContent=t;el.querySelector(".pie-caption b").textContent=t});$("pc").textContent=p+" / "+gp;$("fc").textContent=f+" / "+gf;$("tc").textContent=p+f+" / "+(gp+gf);
 let pk=selectedKey("planche"),fk=selectedKey("front");$("selectedPCount").textContent=current().sets.planche[pk]||0;$("selectedFCount").textContent=current().sets.front[fk]||0;
 let pp=Math.min(100,p/gp*100),fp=Math.min(100,f/gf*100);$("ppie").style.background=`conic-gradient(var(--blue) ${pp}%, #e9eef6 ${pp}% 100%)`;$("fpie").style.background=`conic-gradient(var(--green) ${fp}%, #e9eef6 ${fp}% 100%)`;$("ppieText").textContent=p+"/"+gp;$("fpieText").textContent=f+"/"+gf;let s=current().status;$("status").textContent=s==="done"?"Bajarildi":s==="rest"?"Dam kuni":p+f+count("gym")?"Jarayonda":"Boshlanmagan";renderSets("planche");renderSets("front");renderRecords("planche");renderRecords("front");renderGymRecords();renderCustomCategoryPanels();renderChart();renderHistory();if(typeof bestTrainingDay==="function")bestTrainingDay()}
@@ -773,43 +785,39 @@ let url=c.toDataURL("image/png");$("preview").src=url;$("preview").hidden=false;
 </script>
 <script>
 (function(){
- const translations = {"en":{"Login":"Login","Ilovaga kirish uchun username va password kiriting.":"Enter your username and password to log in.","Har bir foydalanuvchining mashg‘ulotlari va ma’lumotlari Firebase Firestore bulutida alohida saqlanadi (kesh uchun lokal nusxa ham tutiladi).":"Each user's workouts and data are stored separately in Firebase Firestore (with a local cache copy).","Chiqish":"Log out","Yopish":"Close","Admin Panel":"Admin Panel","Yangi foydalanuvchi username va password yarating.":"Create a new username and password.","Yangi username":"New username","Yangi password":"New password","＋ User yaratish":"＋ Create user","Admin panel faqat kirish oynasida joylashgan. Akkauntlar va mashg‘ulotlar Firebase Firestore bazasida saqlanadi, shuning uchun boshqa qurilmalardan ham kirish mumkin.":"The Admin Panel is available only on the login screen. Accounts and workouts are stored in Firebase Firestore, so you can sign in across devices.","Shaxsiy progress":"Personal progress","Har bir set —":"Every set —","maqsad sari qadam.":"a step toward your goal.","Planche va Front Lever mashg‘ulotlaringni boshqar.":"Manage your Planche and Front Lever training.","◈   Mashg‘ulot":"◈   Training","◎   Profil":"◎   Profile","Sana:":"Date:","Bugun":"Today","Setlar orasidagi dam":"Rest between sets","Boshlash":"Start","Qayta":"Reset","Planche set":"Planche sets","Front Lever set":"Front Lever sets","Jami set":"Total sets","Kun holati":"Day status","Boshlanmagan":"Not started","ENG YAXSHI MASHG‘ULOT KUNI":"BEST TRAINING DAY","Hali ma’lumot yetarli emas":"Not enough data yet","Mashg‘ulotlar qayd etilgach, eng samarali hafta kuni aniqlanadi.":"Your most effective training day will appear after you record workouts.","Tanlangan mashq seti":"Selected exercise sets","Planche kunlik maqsad":"Daily Planche goal","Front Lever kunlik maqsad":"Daily Front Lever goal","Mashqni ro‘yxatdan tanlang. Har bosganingizda tanlangan yo‘nalishga bitta set qo‘shiladi. Planche va Front Lever bitta jadvalda yonma-yon.":"Choose an exercise from the list. Each tap adds one set to the selected discipline. Planche and Front Lever are shown side by side.","Mashg‘ulot bajarildi":"Workout completed","Dam kuni":"Rest day","Shu kunni tozalash":"Clear this day","Kunlik recordlar":"Daily records","Planche record":"Planche record","Front Lever record":"Front Lever record","Gym record (reps + kg)":"Gym record (reps + kg)","Kunlik jami setlar":"Total daily sets","Natijalar":"Results","Davrni tanlang":"Select period","Haftalik":"Weekly","Oylik":"Monthly","Yillik":"Yearly","Sana / yil uchun tayanch sana":"Reference date / year","Rekordlar — har kunlik natija":"Records — daily results","Gym mashqlari — reps va kg":"Gym exercises — reps and kg","🔵 Reps — takrorlar soni":"🔵 Reps — number of repetitions","🟢 Kg — ko‘tarilgan vazn":"🟢 Kg — lifted weight","Reps — har kunlik":"Daily reps","Kg — har kunlik":"Daily kg","Tana vazni (kg)":"Body weight (kg)","Grafiklarni rasm qilib yuklab olish":"Download charts as images","Avtomatik xulosa":"Automatic summary","Ulashish kartasini yaratish":"Create sharing card","Kalendar":"Calendar","Yashil: mashq kuni. Kulrang: dam kuni.":"Green: training day. Gray: rest day.","Bajarilgan kunlar va dam kunlari":"Training days and rest days","Sportchi profili":"Athlete profile","Ma’lumotlaringni kiriting — ilova Firebase bulutida saqlaydi.":"Enter your details — the app saves them in Firebase cloud.","Rasm qo‘shish":"Add photo","➕ Yangi mashq yaratish":"➕ Create new exercise","Planche / Front Lever yoki Gym mashqini yarating. Gym mashqlarida reps va kg recordlari alohida yoziladi.":"Create a Planche, Front Lever, or Gym exercise. Gym reps and kg records are saved separately.","Mashq nomi":"Exercise name","Kategoriya":"Category","Gym":"Gym","＋ Yangi kategoriya yaratish":"＋ Create new category","Yangi kategoriya nomi":"New category name","Yangi kategoriya qaysi bo‘limda?":"Which section should this category belong to?","Mashq turi":"Exercise type","Reps — record hisoblanadi":"Reps count as a record","Hold — record hisoblanmaydi":"Hold does not count as a record","＋ Mashqni qo‘shish":"＋ Add exercise","O‘chiriladigan mashqni tanlang":"Select exercise to delete","🗑 Mashqni o‘chirish":"🗑 Delete exercise","O‘chiriladigan kategoriyani tanlang":"Select category to delete","🗑 Kategoriyani va ichidagi mashqlarni o‘chirish":"🗑 Delete category and its exercises","Shaxsiy ma’lumotlar":"Personal information","Ism yoki nickname":"Name or nickname","Planche kunlik set":"Daily Planche sets","Front Lever kunlik set":"Daily Front Lever sets","Gym kunlik set":"Daily Gym sets","2 daqiqa":"2 minutes","3 daqiqa":"3 minutes","5 daqiqa":"5 minutes","Vazn sanasi":"Weight date","Bo‘y (sm)":"Height (cm)","Vazn (kg)":"Weight (kg)","Ma’lumotlarni saqlash":"Save information","Bo‘y va vazn faqat hisob-kitob va shaxsiy kuzatuv uchun ishlatiladi.":"Height and weight are used only for calculations and personal tracking.","Bo‘y-vazn hisoblagichi":"Body metrics calculator","BMI — tana massasi indeksi (taxminiy ko‘rsatkich)":"BMI — body mass index (estimated indicator)","Bo‘y":"Height","Vazn":"Weight","Hisoblash uchun bo‘y va vaznni kiriting.":"Enter height and weight to calculate.","Sportchi media":"Athlete media","Profil rasmi / avatar":"Profile photo / avatar","O‘zingizning rasmingizni yuklang.":"Upload your photo.","Rasm tanlash":"Choose image","Avatarni olib tashlash":"Remove avatar","Mashg‘ulot videosi":"Training video","Video qurilmangizda saqlanadi. Keyin yuklab olishingiz mumkin.":"The video is stored on your device and can be downloaded later.","Videoni yuklab olish":"Download video","Videoni o‘chirish":"Delete video","Hozircha video yuklanmagan.":"No video uploaded yet.","Ko‘rinish va shaxsiy uslub":"Appearance and personal style","Mavzu":"Theme","Rang":"Color","Shior":"Motto","Tayyor dizaynlar":"Ready-made designs","Mavzu, asosiy rang va shiorni alohida tanlang.":"Choose the theme, main color, and motto separately.","Sportchi uchun eslatma":"Athlete note","Mushak massasi ko‘p bo‘lgan sportchilarda BMI tana tarkibini to‘liq aks ettirmasligi mumkin. Bu raqam sog‘liq tashxisi yoki maqsad vazn emas.":"For athletes with greater muscle mass, BMI may not fully reflect body composition. This number is not a health diagnosis or target weight.","Ilovani sotib olish":"Buy the app","Til / Language / Язык":"Language","O‘zbekcha":"Uzbek","English":"English","Русский":"Russian","Username":"Username","Password":"Password","Planche va Front Lever uchun reps yoziladi. Gym mashqlarida esa reps va ko‘tarilgan vazn (kg) alohida saqlanadi; Gym kilogramm natijalari ham o‘z grafigida ko‘rinadi.":"Reps are recorded for Planche and Front Lever. For Gym exercises, reps and lifted weight (kg) are saved separately; Gym weight results also appear in a separate chart.","Reps va kg alohida grafiklarda ko‘rsatiladi — shkalalar aralashmaydi. Haftalik va oylikda har kun, yillikda har oy natijasi chiqadi. Nuqtani bossangiz, aniq sana va qiymat ko‘rinadi.":"Reps and kg are shown in separate charts so their scales do not mix. Weekly and monthly views show each day; yearly view shows each month. Tap a point to see the exact date and value.","CALISTHENICS":"CALISTHENICS","YOUR TRAINING SPACE":"YOUR TRAINING SPACE","ATHLETE PROFILE":"ATHLETE PROFILE","Planche":"Planche","Front Lever":"Front Lever","Calisthenics Tracker":"Calisthenics Tracker","Hali set qo‘shilmagan.":"No sets added yet.","MONTHLY RANK":"MONTHLY RANK","Current month":"Current month","All recorded sets count. Rank updates automatically from this month’s training.":"All recorded sets count. Rank updates automatically from this month’s training.","Yangi mashq yaratish":"Create new exercise","Yangi kategoriya yaratish":"Create new category","Mashqni qo‘shish":"Add exercise","Mashqni o‘chirish":"Delete exercise","Kategoriyani va ichidagi mashqlarni o‘chirish":"Delete category and its exercises","O‘chirish":"Delete","Saqlash":"Save","Reps":"Reps","Hold":"Hold","Soniya":"Seconds","Takror":"Repetitions","Record qiymatini kiriting.":"Enter a record value.","Reps yoki kg qiymatini kiriting.":"Enter a reps or kg value.","Kun":"Day","Oy":"Month","Hafta":"Week","Dam":"Rest","Mashq":"Workout","ATHLETE TRACKER • TRAIN SMART":"ATHLETE TRACKER • TRAIN SMART","Gym mashqini tanlang":"Select a Gym exercise","Masalan: Athlete":"e.g. Athlete","Masalan: Wide Planche Push Ups":"e.g. Wide Planche Push Ups","Masalan: Maltese":"e.g. Maltese","Hali Gym mashqi yaratilmagan.":"No Gym exercises have been created yet.","Takror (reps)":"Repetitions (reps)","Hold (soniya)":"Hold (seconds)","Kecha:":"Yesterday:","Eng yaxshi:":"Best:","Ma’lumot yo‘q":"No data","Jami":"Total","set":"sets","ta mashg‘ulot":"workouts","o‘rtacha":"average","CALISTHENICS TRACKER":"CALISTHENICS TRACKER"},"ru":{"Login":"Вход","Ilovaga kirish uchun username va password kiriting.":"Введите имя пользователя и пароль для входа.","Har bir foydalanuvchining mashg‘ulotlari va ma’lumotlari Firebase Firestore bulutida alohida saqlanadi (kesh uchun lokal nusxa ham tutiladi).":"Тренировки и данные каждого пользователя хранятся отдельно в облаке Firebase Firestore (с локальным кэшем).","Chiqish":"Выйти","Yopish":"Закрыть","Admin Panel":"Панель администратора","Yangi foydalanuvchi username va password yarating.":"Создайте новое имя пользователя и пароль.","Yangi username":"Новое имя пользователя","Yangi password":"Новый пароль","＋ User yaratish":"＋ Создать пользователя","Admin panel faqat kirish oynasida joylashgan. Akkauntlar va mashg‘ulotlar Firebase Firestore bazasida saqlanadi, shuning uchun boshqa qurilmalardan ham kirish mumkin.":"Панель администратора доступна только на экране входа. Аккаунты и тренировки хранятся в Firebase Firestore, поэтому вход возможен с разных устройств.","Shaxsiy progress":"Личный прогресс","Har bir set —":"Каждый подход —","maqsad sari qadam.":"шаг к вашей цели.","Planche va Front Lever mashg‘ulotlaringni boshqar.":"Управляйте тренировками Planche и Front Lever.","◈   Mashg‘ulot":"◈   Тренировка","◎   Profil":"◎   Профиль","Sana:":"Дата:","Bugun":"Сегодня","Setlar orasidagi dam":"Отдых между подходами","Boshlash":"Старт","Qayta":"Сброс","Planche set":"Подходы Planche","Front Lever set":"Подходы Front Lever","Jami set":"Всего подходов","Kun holati":"Статус дня","Boshlanmagan":"Не начато","ENG YAXSHI MASHG‘ULOT KUNI":"ЛУЧШИЙ ТРЕНИРОВОЧНЫЙ ДЕНЬ","Hali ma’lumot yetarli emas":"Пока недостаточно данных","Mashg‘ulotlar qayd etilgach, eng samarali hafta kuni aniqlanadi.":"Самый эффективный день тренировок появится после записи занятий.","Tanlangan mashq seti":"Подходы выбранного упражнения","Planche kunlik maqsad":"Дневная цель Planche","Front Lever kunlik maqsad":"Дневная цель Front Lever","Mashqni ro‘yxatdan tanlang. Har bosganingizda tanlangan yo‘nalishga bitta set qo‘shiladi. Planche va Front Lever bitta jadvalda yonma-yon.":"Выберите упражнение из списка. Каждое нажатие добавляет один подход в выбранную дисциплину. Planche и Front Lever отображаются рядом.","Mashg‘ulot bajarildi":"Тренировка выполнена","Dam kuni":"День отдыха","Shu kunni tozalash":"Очистить этот день","Kunlik recordlar":"Дневные рекорды","Planche record":"Рекорд Planche","Front Lever record":"Рекорд Front Lever","Gym record (reps + kg)":"Рекорд зала (повторы + кг)","Kunlik jami setlar":"Всего подходов за день","Natijalar":"Результаты","Davrni tanlang":"Выберите период","Haftalik":"За неделю","Oylik":"За месяц","Yillik":"За год","Sana / yil uchun tayanch sana":"Опорная дата / год","Rekordlar — har kunlik natija":"Рекорды — результаты по дням","Gym mashqlari — reps va kg":"Упражнения в зале — повторы и кг","🔵 Reps — takrorlar soni":"🔵 Повторы","🟢 Kg — ko‘tarilgan vazn":"🟢 Поднятый вес, кг","Reps — har kunlik":"Повторы по дням","Kg — har kunlik":"Кг по дням","Tana vazni (kg)":"Вес тела (кг)","Grafiklarni rasm qilib yuklab olish":"Скачать графики как изображения","Avtomatik xulosa":"Автоматический итог","Ulashish kartasini yaratish":"Создать карточку для публикации","Kalendar":"Календарь","Yashil: mashq kuni. Kulrang: dam kuni.":"Зелёный: тренировочный день. Серый: день отдыха.","Bajarilgan kunlar va dam kunlari":"Тренировочные дни и дни отдыха","Sportchi profili":"Профиль спортсмена","Ma’lumotlaringni kiriting — ilova Firebase bulutida saqlaydi.":"Введите данные — приложение сохранит их в облаке Firebase.","Rasm qo‘shish":"Добавить фото","➕ Yangi mashq yaratish":"➕ Создать упражнение","Planche / Front Lever yoki Gym mashqini yarating. Gym mashqlarida reps va kg recordlari alohida yoziladi.":"Создайте упражнение Planche, Front Lever или Gym. Повторы и кг для Gym записываются отдельно.","Mashq nomi":"Название упражнения","Kategoriya":"Категория","Gym":"Зал","＋ Yangi kategoriya yaratish":"＋ Создать категорию","Yangi kategoriya nomi":"Название новой категории","Yangi kategoriya qaysi bo‘limda?":"К какому разделу относится категория?","Mashq turi":"Тип упражнения","Reps — record hisoblanadi":"Повторы учитываются как рекорд","Hold — record hisoblanmaydi":"Удержание не учитывается как рекорд","＋ Mashqni qo‘shish":"＋ Добавить упражнение","O‘chiriladigan mashqni tanlang":"Выберите упражнение для удаления","🗑 Mashqni o‘chirish":"🗑 Удалить упражнение","O‘chiriladigan kategoriyani tanlang":"Выберите категорию для удаления","🗑 Kategoriyani va ichidagi mashqlarni o‘chirish":"🗑 Удалить категорию и упражнения","Shaxsiy ma’lumotlar":"Личные данные","Ism yoki nickname":"Имя или никнейм","Planche kunlik set":"Подходы Planche в день","Front Lever kunlik set":"Подходы Front Lever в день","Gym kunlik set":"Подходы Gym в день","2 daqiqa":"2 минуты","3 daqiqa":"3 минуты","5 daqiqa":"5 минуты","Vazn sanasi":"Дата веса","Bo‘y (sm)":"Рост (см)","Vazn (kg)":"Вес (кг)","Ma’lumotlarni saqlash":"Сохранить данные","Bo‘y va vazn faqat hisob-kitob va shaxsiy kuzatuv uchun ishlatiladi.":"Рост и вес используются только для расчётов и личного отслеживания.","Bo‘y-vazn hisoblagichi":"Показатели тела","BMI — tana massasi indeksi (taxminiy ko‘rsatkich)":"ИМТ — индекс массы тела (примерный показатель)","Bo‘y":"Рост","Vazn":"Вес","Hisoblash uchun bo‘y va vaznni kiriting.":"Введите рост и вес для расчёта.","Sportchi media":"Медиа спортсмена","Profil rasmi / avatar":"Фото профиля / аватар","O‘zingizning rasmingizni yuklang.":"Загрузите своё фото.","Rasm tanlash":"Выбрать изображение","Avatarni olib tashlash":"Удалить аватар","Mashg‘ulot videosi":"Видео тренировки","Video qurilmangizda saqlanadi. Keyin yuklab olishingiz mumkin.":"Видео хранится на устройстве. Позже его можно скачать.","Videoni yuklab olish":"Скачать видео","Videoni o‘chirish":"Удалить видео","Hozircha video yuklanmagan.":"Видео пока не загружено.","Ko‘rinish va shaxsiy uslub":"Внешний вид и стиль","Mavzu":"Тема","Rang":"Цвет","Shior":"Девиз","Tayyor dizaynlar":"Готовые стили","Mavzu, asosiy rang va shiorni alohida tanlang.":"Выберите тему, основной цвет и девиз отдельно.","Sportchi uchun eslatma":"Примечание для спортсмена","Mushak massasi ko‘p bo‘lgan sportchilarda BMI tana tarkibini to‘liq aks ettirmasligi mumkin. Bu raqam sog‘liq tashxisi yoki maqsad vazn emas.":"У спортсменов с большей мышечной массой ИМТ может не отражать состав тела. Это число не является диагнозом или целевым весом.","Ilovani sotib olish":"Купить приложение","Til / Language / Язык":"Язык","O‘zbekcha":"Узбекский","English":"English","Русский":"Русский","Username":"Имя пользователя","Password":"Пароль","Planche va Front Lever uchun reps yoziladi. Gym mashqlarida esa reps va ko‘tarilgan vazn (kg) alohida saqlanadi; Gym kilogramm natijalari ham o‘z grafigida ko‘rinadi.":"Для Planche и Front Lever записываются повторы. Для Gym повторы и поднятый вес (кг) сохраняются отдельно; результаты веса Gym также отображаются на отдельном графике.","Reps va kg alohida grafiklarda ko‘rsatiladi — shkalalar aralashmaydi. Haftalik va oylikda har kun, yillikda har oy natijasi chiqadi. Nuqtani bossangiz, aniq sana va qiymat ko‘rinadi.":"Повторы и кг отображаются на отдельных графиках, чтобы шкалы не смешивались. В недельном и месячном режиме показываются дни, в годовом — месяцы. Нажмите на точку, чтобы увидеть точную дату и значение.","CALISTHENICS":"CALISTHENICS","YOUR TRAINING SPACE":"ВАШЕ ТРЕНИРОВОЧНОЕ ПРОСТРАНСТВО","ATHLETE PROFILE":"ПРОФИЛЬ СПОРТСМЕНА","Planche":"Planche","Front Lever":"Front Lever","Calisthenics Tracker":"Calisthenics Tracker","Hali set qo‘shilmagan.":"Подходы ещё не добавлены.","Current month":"Текущий месяц","All recorded sets count. Rank updates automatically from this month’s training.":"Учитываются все записанные подходы. Ранг обновляется автоматически по тренировкам этого месяца.","Yangi mashq yaratish":"Создать упражнение","Yangi kategoriya yaratish":"Создать категорию","Mashqni qo‘shish":"Добавить упражнение","Mashqni o‘chirish":"Удалить упражнение","Kategoriyani va ichidagi mashqlarni o‘chirish":"Удалить категорию и упражнения","O‘chirish":"Удалить","Saqlash":"Сохранить","Reps":"Повторы","Hold":"Удержание","Soniya":"Секунды","Takror":"Повторения","Record qiymatini kiriting.":"Введите значение рекорда.","Reps yoki kg qiymatini kiriting.":"Введите количество повторов или вес в кг.","Kun":"День","Oy":"Месяц","Hafta":"Неделя","Dam":"Отдых","Mashq":"Тренировка","ATHLETE TRACKER • TRAIN SMART":"ТРЕКЕР СПОРТСМЕНА • ТРЕНИРУЙТЕСЬ УМНО","Gym mashqini tanlang":"Выберите упражнение Gym","Masalan: Athlete":"например: Athlete","Masalan: Wide Planche Push Ups":"например: Wide Planche Push Ups","Masalan: Maltese":"например: Maltese","Hali Gym mashqi yaratilmagan.":"Упражнения Gym ещё не созданы.","Takror (reps)":"Повторения (reps)","Hold (soniya)":"Удержание (секунды)","Kecha:":"Вчера:","Eng yaxshi:":"Лучший результат:","Ma’lumot yo‘q":"Нет данных","Jami":"Всего","set":"подходов","ta mashg‘ulot":"тренировок","o‘rtacha":"в среднем","CALISTHENICS TRACKER":"ТРЕКЕР CALISTHENICS"},"uz":{}};
- const STORE='calisthenics_ui_language_v3';
- let current='uz';
+ const translations={"en":{"Login":"Login","Ilovaga kirish uchun username va password kiriting.":"Enter your username and password to log in.","Chiqish":"Log out","Yopish":"Close","Admin Panel":"Admin Panel","Mashg‘ulot":"Training","Profil":"Profile","Sana:":"Date:","Bugun":"Today","Boshlash":"Start","Qayta":"Reset","Boshlanmagan":"Not started","Saqlash":"Save","O‘chirish":"Delete"},"ru":{"Login":"Вход","Chiqish":"Выйти","Yopish":"Закрыть","Admin Panel":"Панель администратора","Mashg‘ulot":"Тренировка","Profil":"Профиль","Sana:":"Дата:","Bugun":"Сегодня","Boshlash":"Старт","Qayta":"Сброс","Boshlanmagan":"Не начато","Saqlash":"Сохранить","O‘chirish":"Удалить"},"uz":{}};
+ const STORE="calisthenics_ui_language_v3";
+ let current="uz";
  const originals=new WeakMap();
- const skip='script,style,option,select#plancheSelect,select#frontSelect,select#gymKgFilter,#exerciseList,#customExerciseName,#newCategoryName,[data-exercise-name]';
+ const skip="script,style,option,select#plancheSelect,select#frontSelect,select#gymKgFilter,#exerciseList,#customExerciseName,#newCategoryName,[data-exercise-name]";
  function translate(){
    const dict=translations[current]||{};
    const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
-   const nodes=[]; while(walker.nextNode()) nodes.push(walker.currentNode);
+   const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
    for(const node of nodes){
-     const el=node.parentElement; if(!el||el.closest(skip)) continue;
-     if(!originals.has(node)) originals.set(node,node.nodeValue);
-     const raw=originals.get(node); const key=raw.trim(); if(!key) continue;
-     let value=dict[key];
-     if(value===undefined){
-       const trimmed=key.replace(/[：:]$/,'');
-       if(dict[trimmed]!==undefined) value=dict[trimmed]+(key.endsWith(':')?':':'');
-     }
-     if(current==='uz') node.nodeValue=raw;
-     else if(value!==undefined){ const lead=raw.match(/^\s*/)[0], tail=raw.match(/\s*$/)[0]; node.nodeValue=lead+value+tail; }
+     const el=node.parentElement;if(!el||el.closest(skip))continue;
+     if(!originals.has(node))originals.set(node,node.nodeValue);
+     const raw=originals.get(node);const key=raw.trim();if(!key)continue;
+     const value=dict[key];
+     if(current==="uz")node.nodeValue=raw;
+     else if(value!==undefined){const lead=raw.match(/^\s*/)[0],tail=raw.match(/\s*$/)[0];node.nodeValue=lead+value+tail;}
    }
    document.documentElement.lang=current;
-   ['loginLanguage','appLanguage'].forEach(id=>{const x=document.getElementById(id);if(x)x.value=current;});
+   ["loginLanguage","appLanguage"].forEach(id=>{const x=document.getElementById(id);if(x)x.value=current;});
  }
  window.setTrackerLanguage=function(value){
-   if(!['uz','en','ru'].includes(value)) return;
-   current=value; try{localStorage.setItem(STORE,value);}catch(e){} translate();
+   if(!["uz","en","ru"].includes(value))return;
+   current=value;try{localStorage.setItem(STORE,value);}catch(e){}translate();
  };
  function init(){
-   try{const saved=localStorage.getItem(STORE);if(saved&&['uz','en','ru'].includes(saved))current=saved;}catch(e){}
-   const login=document.getElementById('loginLanguage'), app=document.getElementById('appLanguage');
-   if(login)login.addEventListener('change',()=>window.setTrackerLanguage(login.value));
-   if(app)app.addEventListener('change',()=>window.setTrackerLanguage(app.value));
+   try{const saved=localStorage.getItem(STORE);if(saved&&["uz","en","ru"].includes(saved))current=saved;}catch(e){}
+   const login=document.getElementById("loginLanguage"),app=document.getElementById("appLanguage");
+   if(login)login.addEventListener("change",()=>window.setTrackerLanguage(login.value));
+   if(app)app.addEventListener("change",()=>window.setTrackerLanguage(app.value));
    translate();
-   const obs=new MutationObserver(()=>translate()); obs.observe(document.body,{childList:true,subtree:true});
+   const obs=new MutationObserver(()=>translate());obs.observe(document.body,{childList:true,subtree:true});
  }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
 </script>
 
@@ -848,50 +856,6 @@ let url=c.toDataURL("image/png");$("preview").src=url;$("preview").hidden=false;
   function parseJSON(value) {
     if (value && typeof value === "object") return value;
     try { return JSON.parse(value || "{}"); } catch (_) { return {}; }
-  }
-
-  function parseDateKey(dateStr) {
-    if (!dateStr || typeof dateStr !== "string") return null;
-    const m = dateStr.trim().match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
-    if (!m) return null;
-    const y = Number(m[1]), mo = Number(m[2]) - 1, d = Number(m[3]);
-    const dt = new Date(y, mo, d);
-    if (dt.getFullYear() !== y || dt.getMonth() !== mo || dt.getDate() !== d) return null;
-    return dt;
-  }
-
-  function sumTrackerSets(trackerObj, period = "all", now = new Date()) {
-    if (!trackerObj || typeof trackerObj !== "object") return 0;
-
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const monday = new Date(today);
-    monday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
-    const sunday = new Date(monday);
-    sunday.setDate(monday.getDate() + 6);
-
-    const curYear = now.getFullYear();
-    const curMonth = now.getMonth();
-
-    let total = 0;
-    Object.entries(trackerObj).forEach(([dateStr, day]) => {
-      if (!day || !day.sets) return;
-
-      if (period !== "all") {
-        const dt = parseDateKey(dateStr);
-        if (!dt) return;
-        if (period === "year" && dt.getFullYear() !== curYear) return;
-        if (period === "month" && (dt.getFullYear() !== curYear || dt.getMonth() !== curMonth)) return;
-        if (period === "week" && (dt < monday || dt > sunday)) return;
-      }
-
-      ["planche", "front", "gym"].forEach(group => {
-        const gObj = day.sets[group];
-        if (!gObj || typeof gObj !== "object") return;
-        total += Object.values(gObj).reduce((acc, v) => acc + (Number(v) || 0), 0);
-      });
-    });
-
-    return total;
   }
 
   function applyCloudSnapshot(username, cloud) {
@@ -935,14 +899,14 @@ let url=c.toDataURL("image/png");$("preview").src=url;$("preview").hidden=false;
     const list = document.getElementById("globalRankList");
     if (!list) return;
 
-    const period = (typeof selectedRankPeriod !== "undefined" ? selectedRankPeriod : "all");
+    const period = window.selectedRankPeriod || (typeof selectedRankPeriod !== "undefined" ? selectedRankPeriod : "all");
     const now = new Date();
     const active = rawGet.call(localStorage, ACTIVE_KEY) || "";
 
     const rows = cloudUsersCache.map(u => ({
       username: u.username,
       name: u.displayName || u.username,
-      total: sumTrackerSets(u.tracker, period, now)
+      total: window.sumTrackerSetsByPeriod(u.tracker, period, now)
     }));
 
     rows.sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
@@ -991,12 +955,9 @@ let url=c.toDataURL("image/png");$("preview").src=url;$("preview").hidden=false;
     }).join("");
   };
 
-  const origRenderLeaderboard = window.renderGlobalLeaderboard;
   window.renderGlobalLeaderboard = function () {
     if (cloudUsersCache.length) {
       window.__renderCloudLeaderboard();
-    } else if (typeof origRenderLeaderboard === "function") {
-      origRenderLeaderboard();
     }
   };
 
@@ -1100,5 +1061,5 @@ let url=c.toDataURL("image/png");$("preview").src=url;$("preview").hidden=false;
     if (typeof unsubAllData === "function") unsubAllData();
   });
 </script>
-
-</body></html>
+</body>
+</html>
