@@ -488,7 +488,6 @@ function drawPeriodLine(id,rows,values,color,label,unit){
  let el=$(id);if(!el)return;let pts=rows.map((r,i)=>({x:i,y:values[i],r})).filter(p=>p.y!==null&&Number.isFinite(p.y));
  if(!pts.length){el.innerHTML='<p class="muted">Tanlangan davrda hali '+label.toLowerCase()+' kiritilmagan.</p>';return}
  let W=Math.max(340,rows.length*34+54),H=190,L=38,R=14,T=18,B=38,vals=pts.map(p=>p.y),lo=0,rawHi=Math.max(...vals);if(rawHi<=0)rawHi=1;
- // Y-o‘qi faqat butun sonlarda: reps 0,1,2,3...; kg esa 0,25,50... kabi.
  let step=Math.max(1,Math.ceil(rawHi/4)),hi=Math.ceil(rawHi/step)*step;
  let X=i=>L+(rows.length<=1?0:i*(W-L-R)/Math.max(1,rows.length-1)),Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
  let grid=Array.from({length:Math.round(hi/step)+1},(_,i)=>i*step).map(v=>{let y=Y(v);return `<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="#34445d"/><text x="${L-7}" y="${y+4}" text-anchor="end" fill="#9cacc5" font-size="10">${v}</text>`}).join("");
@@ -776,7 +775,7 @@ let url=c.toDataURL("image/png");$("preview").src=url;$("preview").hidden=false;
 </script>
 <script>
 (function(){
- const translations = {"en":{"Login":"Login","Ilovaga kirish uchun username va password kiriting.":"Enter your username and password to log in.","Har bir foydalanuvchining mashg‘ulotlari alohida saqlanadi. Bu lokal versiya faqat shu brauzer/qurilmada ishlaydi.":"Each user's training data is stored separately. This local version works only in this browser/device.","Chiqish":"Log out","Yopish":"Close","Admin Panel":"Admin Panel","Yangi foydalanuvchi username va password yarating.":"Create a new username and password.","Yangi username":"New username","Yangi password":"New password","＋ User yaratish":"＋ Create user","Admin panel faqat kirish oynasida joylashgan. Akkauntlar shu brauzerda saqlanadi; internet orqali turli qurilmalarda ishlashi uchun server kerak.":"The Admin Panel is available only on the login screen. Accounts are stored in this browser; a server is required for access across devices.","Shaxsiy progress":"Personal progress","Har bir set —":"Every set —","maqsad sari qadam.":"a step toward your goal.","Planche va Front Lever mashg‘ulotlaringni boshqar.":"Manage your Planche and Front Lever training.","◈   Mashg‘ulot":"◈   Training","◎   Profil":"◎   Profile","Sana:":"Date:","Bugun":"Today","Setlar orasidagi dam":"Rest between sets","Boshlash":"Start","Qayta":"Reset","Planche set":"Planche sets","Front Lever set":"Front Lever sets","Jami set":"Total sets","Kun holati":"Day status","Boshlanmagan":"Not started","ENG YAXSHI MASHG‘ULOT KUNI":"BEST TRAINING DAY","Hali ma’lumot yetarli emas":"Not enough data yet","Mashg‘ulotlar qayd etilgach, eng samarali hafta kuni aniqlanadi.":"Your most effective training day will appear after you record workouts.","Tanlangan mashq seti":"Selected exercise sets","Planche kunlik maqsad":"Daily Planche goal","Front Lever kunlik maqsad":"Daily Front Lever goal","Mashqni ro‘yxatdan tanlang. Har bosganingizda tanlangan yo‘nalishga bitta set qo‘shiladi. Planche va Front Lever bitta jadvalda yonma-yon.":"Choose an exercise from the list. Each tap adds one set to the selected discipline. Planche and Front Lever are shown side by side.","Mashg‘ulot bajarildi":"Workout completed","Dam kuni":"Rest day","Shu kunni tozalash":"Clear this day","Kunlik recordlar":"Daily records","Planche record":"Planche record","Front Lever record":"Front Lever record","Gym record (reps + kg)":"Gym record (reps + kg)","Kunlik jami setlar":"Total daily sets","Natijalar":"Results","Davrni tanlang":"Select period","Haftalik":"Weekly","Oylik":"Monthly","Yillik":"Yearly","Sana / yil uchun tayanch sana":"Reference date / year","Rekordlar — har kunlik natija":"Records — daily results","Gym mashqlari — reps va kg":"Gym exercises — reps and kg","🔵 Reps — takrorlar soni":"🔵 Reps — number of repetitions","🟢 Kg — ko‘tarilgan vazn":"🟢 Kg — lifted weight","Reps — har kunlik":"Daily reps","Kg — har kunlik":"Daily kg","Tana vazni (kg)":"Body weight (kg)","Grafiklarni rasm qilib yuklab olish":"Download charts as images","Avtomatik xulosa":"Automatic summary","Ulashish kartasini yaratish":"Create sharing card","Kalendar":"Calendar","Yashil: mashq kuni. Kulrang: dam kuni.":"Green: training day. Gray: rest day.","Bajarilgan kunlar va dam kunlari":"Training days and rest days","Sportchi profili":"Athlete profile","Ma’lumotlaringni kiriting — ilova qurilmangda saqlaydi.":"Enter your details — the app saves them on your device.","Rasm qo‘shish":"Add photo","➕ Yangi mashq yaratish":"➕ Create new exercise","Planche / Front Lever yoki Gym mashqini yarating. Gym mashqlarida reps va kg recordlari alohida yoziladi.":"Create a Planche, Front Lever, or Gym exercise. Gym reps and kg records are saved separately.","Mashq nomi":"Exercise name","Kategoriya":"Category","Gym":"Gym","＋ Yangi kategoriya yaratish":"＋ Create new category","Yangi kategoriya nomi":"New category name","Yangi kategoriya qaysi bo‘limda?":"Which section should this category belong to?","Mashq turi":"Exercise type","Reps — record hisoblanadi":"Reps count as a record","Hold — record hisoblanmaydi":"Hold does not count as a record","＋ Mashqni qo‘shish":"＋ Add exercise","O‘chiriladigan mashqni tanlang":"Select exercise to delete","🗑 Mashqni o‘chirish":"🗑 Delete exercise","O‘chiriladigan kategoriyani tanlang":"Select category to delete","🗑 Kategoriyani va ichidagi mashqlarni o‘chirish":"🗑 Delete category and its exercises","Shaxsiy ma’lumotlar":"Personal information","Ism yoki nickname":"Name or nickname","Planche kunlik set":"Daily Planche sets","Front Lever kunlik set":"Daily Front Lever sets","Gym kunlik set":"Daily Gym sets","2 daqiqa":"2 minutes","3 daqiqa":"3 minutes","5 daqiqa":"5 minutes","Vazn sanasi":"Weight date","Bo‘y (sm)":"Height (cm)","Vazn (kg)":"Weight (kg)","Ma’lumotlarni saqlash":"Save information","Bo‘y va vazn faqat hisob-kitob va shaxsiy kuzatuv uchun ishlatiladi.":"Height and weight are used only for calculations and personal tracking.","Bo‘y-vazn hisoblagichi":"Body metrics calculator","BMI — tana massasi indeksi (taxminiy ko‘rsatkich)":"BMI — body mass index (estimated indicator)","Bo‘y":"Height","Vazn":"Weight","Hisoblash uchun bo‘y va vaznni kiriting.":"Enter height and weight to calculate.","Sportchi media":"Athlete media","Profil rasmi / avatar":"Profile photo / avatar","O‘zingizning rasmingizni yuklang.":"Upload your photo.","Rasm tanlash":"Choose image","Avatarni olib tashlash":"Remove avatar","Mashg‘ulot videosi":"Training video","Video qurilmangizda saqlanadi. Keyin yuklab olishingiz mumkin.":"The video is stored on your device and can be downloaded later.","Videoni yuklab olish":"Download video","Videoni o‘chirish":"Delete video","Hozircha video yuklanmagan.":"No video uploaded yet.","Ko‘rinish va shaxsiy uslub":"Appearance and personal style","Mavzu":"Theme","Rang":"Color","Shior":"Motto","Tayyor dizaynlar":"Ready-made designs","Mavzu, asosiy rang va shiorni alohida tanlang.":"Choose the theme, main color, and motto separately.","Sportchi uchun eslatma":"Athlete note","Mushak massasi ko‘p bo‘lgan sportchilarda BMI tana tarkibini to‘liq aks ettirmasligi mumkin. Bu raqam sog‘liq tashxisi yoki maqsad vazn emas.":"For athletes with greater muscle mass, BMI may not fully reflect body composition. This number is not a health diagnosis or target weight.","Ilovani sotib olish":"Buy the app","Til / Language / Язык":"Language","O‘zbekcha":"Uzbek","English":"English","Русский":"Russian","Username":"Username","Password":"Password","Planche va Front Lever uchun reps yoziladi. Gym mashqlarida esa reps va ko‘tarilgan vazn (kg) alohida saqlanadi; Gym kilogramm natijalari ham o‘z grafigida ko‘rinadi.":"Reps are recorded for Planche and Front Lever. For Gym exercises, reps and lifted weight (kg) are saved separately; Gym weight results also appear in a separate chart.","Reps va kg alohida grafiklarda ko‘rsatiladi — shkalalar aralashmaydi. Haftalik va oylikda har kun, yillikda har oy natijasi chiqadi. Nuqtani bossangiz, aniq sana va qiymat ko‘rinadi.":"Reps and kg are shown in separate charts so their scales do not mix. Weekly and monthly views show each day; yearly view shows each month. Tap a point to see the exact date and value.","CALISTHENICS":"CALISTHENICS","YOUR TRAINING SPACE":"YOUR TRAINING SPACE","ATHLETE PROFILE":"ATHLETE PROFILE","Planche":"Planche","Front Lever":"Front Lever","Calisthenics Tracker":"Calisthenics Tracker","Hali set qo‘shilmagan.":"No sets added yet.","MONTHLY RANK":"MONTHLY RANK","Current month":"Current month","All recorded sets count. Rank updates automatically from this month’s training.":"All recorded sets count. Rank updates automatically from this month’s training.","Yangi mashq yaratish":"Create new exercise","Yangi kategoriya yaratish":"Create new category","Mashqni qo‘shish":"Add exercise","Mashqni o‘chirish":"Delete exercise","Kategoriyani va ichidagi mashqlarni o‘chirish":"Delete category and its exercises","O‘chirish":"Delete","Saqlash":"Save","Reps":"Reps","Hold":"Hold","Soniya":"Seconds","Takror":"Repetitions","Record qiymatini kiriting.":"Enter a record value.","Reps yoki kg qiymatini kiriting.":"Enter a reps or kg value.","Kun":"Day","Oy":"Month","Hafta":"Week","Dam":"Rest","Mashq":"Workout","ATHLETE TRACKER • TRAIN SMART":"ATHLETE TRACKER • TRAIN SMART","Gym mashqini tanlang":"Select a Gym exercise","Masalan: Athlete":"e.g. Athlete","Masalan: Wide Planche Push Ups":"e.g. Wide Planche Push Ups","Masalan: Maltese":"e.g. Maltese","Hali Gym mashqi yaratilmagan.":"No Gym exercises have been created yet.","Takror (reps)":"Repetitions (reps)","Hold (soniya)":"Hold (seconds)","Kecha:":"Yesterday:","Eng yaxshi:":"Best:","Ma’lumot yo‘q":"No data","Jami":"Total","set":"sets","ta mashg‘ulot":"workouts","o‘rtacha":"average","CALISTHENICS TRACKER":"CALISTHENICS TRACKER"},"ru":{"Login":"Вход","Ilovaga kirish uchun username va password kiriting.":"Введите имя пользователя и пароль для входа.","Har bir foydalanuvchining mashg‘ulotlari alohida saqlanadi. Bu lokal versiya faqat shu brauzer/qurilmada ishlaydi.":"Тренировки каждого пользователя хранятся отдельно. Эта локальная версия работает только в этом браузере/на этом устройстве.","Chiqish":"Выйти","Yopish":"Закрыть","Admin Panel":"Панель администратора","Yangi foydalanuvchi username va password yarating.":"Создайте новое имя пользователя и пароль.","Yangi username":"Новое имя пользователя","Yangi password":"Новый пароль","＋ User yaratish":"＋ Создать пользователя","Admin panel faqat kirish oynasida joylashgan. Akkauntlar shu brauzerda saqlanadi; internet orqali turli qurilmalarda ishlashi uchun server kerak.":"Панель администратора доступна только на экране входа. Аккаунты хранятся в этом браузере; для доступа с разных устройств нужен сервер.","Shaxsiy progress":"Личный прогресс","Har bir set —":"Каждый подход —","maqsad sari qadam.":"шаг к вашей цели.","Planche va Front Lever mashg‘ulotlaringni boshqar.":"Управляйте тренировками Planche и Front Lever.","◈   Mashg‘ulot":"◈   Тренировка","◎   Profil":"◎   Профиль","Sana:":"Дата:","Bugun":"Сегодня","Setlar orasidagi dam":"Отдых между подходами","Boshlash":"Старт","Qayta":"Сброс","Planche set":"Подходы Planche","Front Lever set":"Подходы Front Lever","Jami set":"Всего подходов","Kun holati":"Статус дня","Boshlanmagan":"Не начато","ENG YAXSHI MASHG‘ULOT KUNI":"ЛУЧШИЙ ТРЕНИРОВОЧНЫЙ ДЕНЬ","Hali ma’lumot yetarli emas":"Пока недостаточно данных","Mashg‘ulotlar qayd etilgach, eng samarali hafta kuni aniqlanadi.":"Самый эффективный день тренировок появится после записи занятий.","Tanlangan mashq seti":"Подходы выбранного упражнения","Planche kunlik maqsad":"Дневная цель Planche","Front Lever kunlik maqsad":"Дневная цель Front Lever","Mashqni ro‘yxatdan tanlang. Har bosganingizda tanlangan yo‘nalishga bitta set qo‘shiladi. Planche va Front Lever bitta jadvalda yonma-yon.":"Выберите упражнение из списка. Каждое нажатие добавляет один подход в выбранную дисциплину. Planche и Front Lever отображаются рядом.","Mashg‘ulot bajarildi":"Тренировка выполнена","Dam kuni":"День отдыха","Shu kunni tozalash":"Очистить этот день","Kunlik recordlar":"Дневные рекорды","Planche record":"Рекорд Planche","Front Lever record":"Рекорд Front Lever","Gym record (reps + kg)":"Рекорд зала (повторы + кг)","Kunlik jami setlar":"Всего подходов за день","Natijalar":"Результаты","Davrni tanlang":"Выберите период","Haftalik":"За неделю","Oylik":"За месяц","Yillik":"За год","Sana / yil uchun tayanch sana":"Опорная дата / год","Rekordlar — har kunlik natija":"Рекорды — результаты по дням","Gym mashqlari — reps va kg":"Упражнения в зале — повторы и кг","🔵 Reps — takrorlar soni":"🔵 Повторы","🟢 Kg — ko‘tarilgan vazn":"🟢 Поднятый вес, кг","Reps — har kunlik":"Повторы по дням","Kg — har kunlik":"Кг по дням","Tana vazni (kg)":"Вес тела (кг)","Grafiklarni rasm qilib yuklab olish":"Скачать графики как изображения","Avtomatik xulosa":"Автоматический итог","Ulashish kartasini yaratish":"Создать карточку для публикации","Kalendar":"Календарь","Yashil: mashq kuni. Kulrang: dam kuni.":"Зелёный: тренировочный день. Серый: день отдыха.","Bajarilgan kunlar va dam kunlari":"Тренировочные дни и дни отдыха","Sportchi profili":"Профиль спортсмена","Ma’lumotlaringni kiriting — ilova qurilmangda saqlaydi.":"Введите данные — приложение сохранит их на устройстве.","Rasm qo‘shish":"Добавить фото","➕ Yangi mashq yaratish":"➕ Создать упражнение","Planche / Front Lever yoki Gym mashqini yarating. Gym mashqlarida reps va kg recordlari alohida yoziladi.":"Создайте упражнение Planche, Front Lever или Gym. Повторы и кг для Gym записываются отдельно.","Mashq nomi":"Название упражнения","Kategoriya":"Категория","Gym":"Зал","＋ Yangi kategoriya yaratish":"＋ Создать категорию","Yangi kategoriya nomi":"Название новой категории","Yangi kategoriya qaysi bo‘limda?":"К какому разделу относится категория?","Mashq turi":"Тип упражнения","Reps — record hisoblanadi":"Повторы учитываются как рекорд","Hold — record hisoblanmaydi":"Удержание не учитывается как рекорд","＋ Mashqni qo‘shish":"＋ Добавить упражнение","O‘chiriladigan mashqni tanlang":"Выберите упражнение для удаления","🗑 Mashqni o‘chirish":"🗑 Удалить упражнение","O‘chiriladigan kategoriyani tanlang":"Выберите категорию для удаления","🗑 Kategoriyani va ichidagi mashqlarni o‘chirish":"🗑 Удалить категорию и упражнения","Shaxsiy ma’lumotlar":"Личные данные","Ism yoki nickname":"Имя или никнейм","Planche kunlik set":"Подходы Planche в день","Front Lever kunlik set":"Подходы Front Lever в день","Gym kunlik set":"Подходы Gym в день","2 daqiqa":"2 минуты","3 daqiqa":"3 минуты","5 daqiqa":"5 минут","Vazn sanasi":"Дата веса","Bo‘y (sm)":"Рост (см)","Vazn (kg)":"Вес (кг)","Ma’lumotlarni saqlash":"Сохранить данные","Bo‘y va vazn faqat hisob-kitob va shaxsiy kuzatuv uchun ishlatiladi.":"Рост и вес используются только для расчётов и личного отслеживания.","Bo‘y-vazn hisoblagichi":"Показатели тела","BMI — tana massasi indeksi (taxminiy ko‘rsatkich)":"ИМТ — индекс массы тела (примерный показатель)","Bo‘y":"Рост","Vazn":"Вес","Hisoblash uchun bo‘y va vaznni kiriting.":"Введите рост и вес для расчёта.","Sportchi media":"Медиа спортсмена","Profil rasmi / avatar":"Фото профиля / аватар","O‘zingizning rasmingizni yuklang.":"Загрузите своё фото.","Rasm tanlash":"Выбрать изображение","Avatarni olib tashlash":"Удалить аватар","Mashg‘ulot videosi":"Видео тренировки","Video qurilmangizda saqlanadi. Keyin yuklab olishingiz mumkin.":"Видео хранится на устройстве. Позже его можно скачать.","Videoni yuklab olish":"Скачать видео","Videoni o‘chirish":"Удалить видео","Hozircha video yuklanmagan.":"Видео пока не загружено.","Ko‘rinish va shaxsiy uslub":"Внешний вид и стиль","Mavzu":"Тема","Rang":"Цвет","Shior":"Девиз","Tayyor dizaynlar":"Готовые стили","Mavzu, asosiy rang va shiorni alohida tanlang.":"Выберите тему, основной цвет и девиз отдельно.","Sportchi uchun eslatma":"Примечание для спортсмена","Mushak massasi ko‘p bo‘lgan sportchilarda BMI tana tarkibini to‘liq aks ettirmasligi mumkin. Bu raqam sog‘liq tashxisi yoki maqsad vazn emas.":"У спортсменов с большей мышечной массой ИМТ может не отражать состав тела. Это число не является диагнозом или целевым весом.","Ilovani sotib olish":"Купить приложение","Til / Language / Язык":"Язык","O‘zbekcha":"Узбекский","English":"Английский","Русский":"Русский","Username":"Имя пользователя","Password":"Пароль","Planche va Front Lever uchun reps yoziladi. Gym mashqlarida esa reps va ko‘tarilgan vazn (kg) alohida saqlanadi; Gym kilogramm natijalari ham o‘z grafigida ko‘rinadi.":"Для Planche и Front Lever записываются повторы. Для Gym повторы и поднятый вес (кг) сохраняются отдельно; результаты веса Gym также отображаются на отдельном графике.","Reps va kg alohida grafiklarda ko‘rsatiladi — shkalalar aralashmaydi. Haftalik va oylikda har kun, yillikda har oy natijasi chiqadi. Nuqtani bossangiz, aniq sana va qiymat ko‘rinadi.":"Повторы и кг отображаются на отдельных графиках, чтобы шкалы не смешивались. В недельном и месячном режиме показываются дни, в годовом — месяцы. Нажмите на точку, чтобы увидеть точную дату и значение.","CALISTHENICS":"CALISTHENICS","YOUR TRAINING SPACE":"ВАШЕ ТРЕНИРОВОЧНОЕ ПРОСТРАНСТВО","ATHLETE PROFILE":"ПРОФИЛЬ СПОРТСМЕНА","Planche":"Planche","Front Lever":"Front Lever","Calisthenics Tracker":"Calisthenics Tracker","Hali set qo‘shilmagan.":"Подходы ещё не добавлены.","Current month":"Текущий месяц","All recorded sets count. Rank updates automatically from this month’s training.":"Учитываются все записанные подходы. Ранг обновляется автоматически по тренировкам этого месяца.","Yangi mashq yaratish":"Создать упражнение","Yangi kategoriya yaratish":"Создать категорию","Mashqni qo‘shish":"Добавить упражнение","Mashqni o‘chirish":"Удалить упражнение","Kategoriyani va ichidagi mashqlarni o‘chirish":"Удалить категорию и упражнения","O‘chirish":"Удалить","Saqlash":"Сохранить","Reps":"Повторы","Hold":"Удержание","Soniya":"Секунды","Takror":"Повторения","Record qiymatini kiriting.":"Введите значение рекорда.","Reps yoki kg qiymatini kiriting.":"Введите количество повторов или вес в кг.","Kun":"День","Oy":"Месяц","Hafta":"Неделя","Dam":"Отдых","Mashq":"Тренировка","ATHLETE TRACKER • TRAIN SMART":"ТРЕКЕР СПОРТСМЕНА • ТРЕНИРУЙТЕСЬ УМНО","Gym mashqini tanlang":"Выберите упражнение Gym","Masalan: Athlete":"например: Athlete","Masalan: Wide Planche Push Ups":"например: Wide Planche Push Ups","Masalan: Maltese":"например: Maltese","Hali Gym mashqi yaratilmagan.":"Упражнения Gym ещё не созданы.","Takror (reps)":"Повторения (reps)","Hold (soniya)":"Удержание (секунды)","Kecha:":"Вчера:","Eng yaxshi:":"Лучший результат:","Ma’lumot yo‘q":"Нет данных","Jami":"Всего","set":"подходов","ta mashg‘ulot":"тренировок","o‘rtacha":"в среднем","CALISTHENICS TRACKER":"ТРЕКЕР CALISTHENICS"},"uz":{}};
+ const translations = {"en":{"Login":"Login","Ilovaga kirish uchun username va password kiriting.":"Enter your username and password to log in.","Har bir foydalanuvchining mashg‘ulotlari alohida saqlanadi. Bu lokal versiya faqat shu brauzer/qurilmada ishlaydi.":"Each user's training data is stored separately. This local version works only in this browser/device.","Chiqish":"Log out","Yopish":"Close","Admin Panel":"Admin Panel","Yangi foydalanuvchi username va password yarating.":"Create a new username and password.","Yangi username":"New username","Yangi password":"New password","＋ User yaratish":"＋ Create user","Admin panel faqat kirish oynasida joylashgan. Akkauntlar shu brauzerda saqlanadi; internet orqali turli qurilmalarda ishlashi uchun server kerak.":"The Admin Panel is available only on the login screen. Accounts are stored in this browser; a server is required for access across devices.","Shaxsiy progress":"Personal progress","Har bir set —":"Every set —","maqsad sari qadam.":"a step toward your goal.","Planche va Front Lever mashg‘ulotlaringni boshqar.":"Manage your Planche and Front Lever training.","◈   Mashg‘ulot":"◈   Training","◎   Profil":"◎   Profile","Sana:":"Date:","Bugun":"Today","Setlar orasidagi dam":"Rest between sets","Boshlash":"Start","Qayta":"Reset","Planche set":"Planche sets","Front Lever set":"Front Lever sets","Jami set":"Total sets","Kun holati":"Day status","Boshlanmagan":"Not started","ENG YAXSHI MASHG‘ULOT KUNI":"BEST TRAINING DAY","Hali ma’lumot yetarli emas":"Not enough data yet","Mashg‘ulotlar qayd etilgach, eng samarali hafta kuni aniqlanadi.":"Your most effective training day will appear after you record workouts.","Tanlangan mashq seti":"Selected exercise sets","Planche kunlik maqsad":"Daily Planche goal","Front Lever kunlik maqsad":"Daily Front Lever goal","Mashqni ro‘yxatdan tanlang. Har bosganingizda tanlangan yo‘nalishga bitta set qo‘shiladi. Planche va Front Lever bitta jadvalda yonma-yon.":"Choose an exercise from the list. Each tap adds one set to the selected discipline. Planche and Front Lever are shown side by side.","Mashg‘ulot bajarildi":"Workout completed","Dam kuni":"Rest day","Shu kunni tozalash":"Clear this day","Kunlik recordlar":"Daily records","Planche record":"Planche record","Front Lever record":"Front Lever record","Gym record (reps + kg)":"Gym record (reps + kg)","Kunlik jami setlar":"Total daily sets","Natijalar":"Results","Davrni tanlang":"Select period","Haftalik":"Weekly","Oylik":"Monthly","Yillik":"Yearly","Sana / yil uchun tayanch sana":"Reference date / year","Rekordlar — har kunlik natija":"Records — daily results","Gym mashqlari — reps va kg":"Gym exercises — reps and kg","🔵 Reps — takrorlar soni":"🔵 Reps — number of repetitions","🟢 Kg — ko‘tarilgan vazn":"🟢 Kg — lifted weight","Reps — har kunlik":"Daily reps","Kg — har kunlik":"Daily kg","Tana vazni (kg)":"Body weight (kg)","Grafiklarni rasm qilib yuklab olish":"Download charts as images","Avtomatik xulosa":"Automatic summary","Ulashish kartasini yaratish":"Create sharing card","Kalendar":"Calendar","Yashil: mashq kuni. Kulrang: dam kuni.":"Green: training day. Gray: rest day.","Bajarilgan kunlar va dam kunlari":"Training days and rest days","Sportchi profili":"Athlete profile","Ma’lumotlaringni kiriting — ilova qurilmangda saqlaydi.":"Enter your details — the app saves them on your device.","Rasm qo‘shish":"Add photo","➕ Yangi mashq yaratish":"➕ Create new exercise","Planche / Front Lever yoki Gym mashqini yarating. Gym mashqlarida reps va kg recordlari alohida yoziladi.":"Create a Planche, Front Lever, or Gym exercise. Gym reps and kg records are saved separately.","Mashq nomi":"Exercise name","Kategoriya":"Category","Gym":"Gym","＋ Yangi kategoriya yaratish":"＋ Create new category","Yangi kategoriya nomi":"New category name","Yangi kategoriya qaysi bo‘limda?":"Which section should this category belong to?","Mashq turi":"Exercise type","Reps — record hisoblanadi":"Reps count as a record","Hold — record hisoblanmaydi":"Hold does not count as a record","＋ Mashqni qo‘shish":"＋ Add exercise","O‘chiriladigan mashqni tanlang":"Select exercise to delete","🗑 Mashqni o‘chirish":"🗑 Delete exercise","O‘chiriladigan kategoriyani tanlang":"Select category to delete","🗑 Kategoriyani va ichidagi mashqlarni o‘chirish":"🗑 Delete category and its exercises","Shaxsiy ma’lumotlar":"Personal information","Ism yoki nickname":"Name or nickname","Planche kunlik set":"Daily Planche sets","Front Lever kunlik set":"Daily Front Lever sets","Gym kunlik set":"Daily Gym sets","2 daqiqa":"2 minutes","3 daqiqa":"3 minutes","5 daqiqa":"5 minutes","Vazn sanasi":"Weight date","Bo‘y (sm)":"Height (cm)","Vazn (kg)":"Weight (kg)","Ma’lumotlarni saqlash":"Save information","Bo‘y va vazn faqat hisob-kitob va shaxsiy kuzatuv uchun ishlatiladi.":"Height and weight are used only for calculations and personal tracking.","Bo‘y-vazn hisoblagichi":"Body metrics calculator","BMI — tana massasi indeksi (taxminiy ko‘rsatkich)":"BMI — body mass index (estimated indicator)","Bo‘y":"Height","Vazn":"Weight","Hisoblash uchun bo‘y va vaznni kiriting.":"Enter height and weight to calculate.","Sportchi media":"Athlete media","Profil rasmi / avatar":"Profile photo / avatar","O‘zingizning rasmingizni yuklang.":"Upload your photo.","Rasm tanlash":"Choose image","Avatarni olib tashlash":"Remove avatar","Mashg‘ulot videosi":"Training video","Video qurilmangizda saqlanadi. Keyin yuklab olishingiz mumkin.":"The video is stored on your device and can be downloaded later.","Videoni yuklab olish":"Download video","Videoni o‘chirish":"Delete video","Hozircha video yuklanmagan.":"No video uploaded yet.","Ko‘rinish va shaxsiy uslub":"Appearance and personal style","Mavzu":"Theme","Rang":"Color","Shior":"Motto","Tayyor dizaynlar":"Ready-made designs","Mavzu, asosiy rang va shiorni alohida tanlang.":"Choose the theme, main color, and motto separately.","Sportchi uchun eslatma":"Athlete note","Mushak massasi ko‘p bo‘lgan sportchilarda BMI tana tarkibini to‘liq aks ettirmasligi mumkin. Bu raqam sog‘liq tashxisi yoki maqsad vazn emas.":"For athletes with greater muscle mass, BMI may not fully reflect body composition. This number is not a health diagnosis or target weight.","Ilovani sotib olish":"Buy the app","Til / Language / Язык":"Language","O‘zbekcha":"Uzbek","English":"English","Русский":"Russian","Username":"Username","Password":"Password","Planche va Front Lever uchun reps yoziladi. Gym mashqlarida esa reps va ko‘tarilgan vazn (kg) alohida saqlanadi; Gym kilogramm natijalari ham o‘z grafigida ko‘rinadi.":"Reps are recorded for Planche and Front Lever. For Gym exercises, reps and lifted weight (kg) are saved separately; Gym weight results also appear in a separate chart.","Reps va kg alohida grafiklarda ko‘rsatiladi — shkalalar aralashmaydi. Haftalik va oylikda har kun, yillikda har oy natijasi chiqadi. Nuqtani bossangiz, aniq sana va qiymat ko‘rinadi.":"Reps and kg are shown in separate charts so their scales do not mix. Weekly and monthly views show each day; yearly view shows each month. Tap a point to see the exact date and value.","CALISTHENICS":"CALISTHENICS","YOUR TRAINING SPACE":"YOUR TRAINING SPACE","ATHLETE PROFILE":"ATHLETE PROFILE","Planche":"Planche","Front Lever":"Front Lever","Calisthenics Tracker":"Calisthenics Tracker","Hali set qo‘shilmagan.":"No sets added yet.","MONTHLY RANK":"MONTHLY RANK","Current month":"Current month","All recorded sets count. Rank updates automatically from this month’s training.":"All recorded sets count. Rank updates automatically from this month’s training.","Yangi mashq yaratish":"Create new exercise","Yangi kategoriya yaratish":"Create new category","Mashqni qo‘shish":"Add exercise","Mashqni o‘chirish":"Delete exercise","Kategoriyani va ichidagi mashqlarni o‘chirish":"Delete category and its exercises","O‘chirish":"Delete","Saqlash":"Save","Reps":"Reps","Hold":"Hold","Soniya":"Seconds","Takror":"Repetitions","Record qiymatini kiriting.":"Enter a record value.","Reps yoki kg qiymatini kiriting.":"Enter a reps or kg value.","Kun":"Day","Oy":"Month","Hafta":"Week","Dam":"Rest","Mashq":"Workout","ATHLETE TRACKER • TRAIN SMART":"ATHLETE TRACKER • TRAIN SMART","Gym mashqini tanlang":"Select a Gym exercise","Masalan: Athlete":"e.g. Athlete","Masalan: Wide Planche Push Ups":"e.g. Wide Planche Push Ups","Masalan: Maltese":"e.g. Maltese","Hali Gym mashqi yaratilmagan.":"No Gym exercises have been created yet.","Takror (reps)":"Repetitions (reps)","Hold (soniya)":"Hold (seconds)","Kecha:":"Yesterday:","Eng yaxshi:":"Best:","Ma’lumot yo‘q":"No data","Jami":"Total","set":"sets","ta mashg‘ulot":"workouts","o‘rtacha":"average","CALISTHENICS TRACKER":"CALISTHENICS TRACKER"},"ru":{"Login":"Вход","Ilovaga kirish uchun username va password kiriting.":"Введите имя пользователя и пароль для входа.","Har bir foydalanuvchining mashg‘ulotlari alohida saqlanadi. Bu lokal versiya faqat shu brauzer/qurilmada ishlaydi.":"Тренировки каждого пользователя хранятся отдельно. Эта локальная версия работает только в этом браузере/на этом устройстве.","Chiqish":"Выйти","Yopish":"Закрыть","Admin Panel":"Панель администратора","Yangi foydalanuvchi username va password yarating.":"Создайте новое имя пользователя и пароль.","Yangi username":"Новое имя пользователя","Yangi password":"Новый пароль","＋ User yaratish":"＋ Создать пользователя","Admin panel faqat kirish oynasida joylashgan. Akkauntlar shu brauzerda saqlanadi; internet orqali turli qurilmalarda ishlashi uchun server kerak.":"Панель администратора доступна только на экране входа. Аккаунты хранятся в этом браузере; для доступа с разных устройств нужен сервер.","Shaxsiy progress":"Личный прогресс","Har bir set —":"Каждый подход —","maqsad sari qadam.":"шаг к вашей цели.","Planche va Front Lever mashg‘ulotlaringni boshqar.":"Управляйте тренировками Planche и Front Lever.","◈   Mashg‘ulot":"◈   Тренировка","◎   Profil":"◎   Профиль","Sana:":"Дата:","Bugun":"Сегодня","Setlar orasidagi dam":"Отдых между подходами","Boshlash":"Старт","Qayta":"Сброс","Planche set":"Подходы Planche","Front Lever set":"Подходы Front Lever","Jami set":"Всего подходов","Kun holati":"Статус дня","Boshlanmagan":"Не начато","ENG YAXSHI MASHG‘ULOT KUNI":"ЛУЧШИЙ ТРЕНИРОВОЧНЫЙ ДЕНЬ","Hali ma’lumot yetarli emas":"Пока недостаточно данных","Mashg‘ulotlar qayd etilgach, eng samarali hafta kuni aniqlanadi.":"Самый эффективный день тренировок появится после записи занятий.","Tanlangan mashq seti":"Подходы выбранного упражнения","Planche kunlik maqsad":"Дневная цель Planche","Front Lever kunlik maqsad":"Дневная цель Front Lever","Mashqni ro‘yxatdan tanlang. Har bosganingizda tanlangan yo‘nalishga bitta set qo‘shiladi. Planche va Front Lever bitta jadvalda yonma-yon.":"Выберите упражнение из списка. Каждое нажатие добавляет один подход в выбранную дисциплину. Planche и Front Lever отображаются рядом.","Mashg‘ulot bajarildi":"Тренировка выполнена","Dam kuni":"День отдыха","Shu kunni tozalash":"Очистить этот день","Kunlik recordlar":"Дневные рекорды","Planche record":"Рекорд Planche","Front Lever record":"Рекорд Front Lever","Gym record (reps + kg)":"Рекорд зала (повторы + кг)","Kunlik jami setlar":"Всего подходов за день","Natijalar":"Результаты","Davrni tanlang":"Выберите период","Haftalik":"За неделю","Oylik":"За месяц","Yillik":"За год","Sana / yil uchun tayanch sana":"Опорная дата / год","Rekordlar — har kunlik natija":"Рекорды — результаты по дням","Gym mashqlari — reps va kg":"Упражнения в зале — повторы и кг","🔵 Reps — takrorlar soni":"🔵 Повторы","🟢 Kg — ko‘tarilgan vazn":"🟢 Поднятый вес, кг","Reps — har kunlik":"Повторы по дням","Kg — har kunlik":"Кг по дням","Tana vazni (kg)":"Вес тела (кг)","Grafiklarni rasm qilib yuklab olish":"Скачать графики как изображения","Avtomatik xulosa":"Автоматический итог","Ulashish kartasini yaratish":"Создать карточку для публикации","Kalendar":"Календарь","Yashil: mashq kuni. Kulrang: dam kuni.":"Зелёный: тренировочный день. Серый: день отдыха.","Bajarilgan kunlar va dam kunlari":"Тренировочные дни и дни отдыха","Sportchi profili":"Профиль спортсмена","Ma’lumotlaringni kiriting — ilova qurilmangda saqlaydi.":"Введите данные — приложение сохранит их на устройстве.","Rasm qo‘shish":"Добавить фото","➕ Yangi mashq yaratish":"➕ Создать упражнение","Planche / Front Lever yoki Gym mashqini yarating. Gym mashqlarida reps va kg recordlari alohida yoziladi.":"Создайте упражнение Planche, Front Lever или Gym. Повторы и кг для Gym записываются отдельно.","Mashq nomi":"Название упражнения","Kategoriya":"Категория","Gym":"Зал","＋ Yangi kategoriya yaratish":"＋ Создать категорию","Yangi kategoriya nomi":"Название новой категории","Yangi kategoriya qaysi bo‘limda?":"К какому разделу относится категория?","Mashq turi":"Тип упражнения","Reps — record hisoblanadi":"Повторы учитываются как рекорд","Hold — record hisoblanmaydi":"Удержание не учитывается как рекорд","＋ Mashqni qo‘shish":"＋ Добавить упражнение","O‘chiriladigan mashqni tanlang":"Выберите упражнение для удаления","🗑 Mashqni o‘chirish":"🗑 Удалить упражнение","O‘chiriladigan kategoriyani tanlang":"Выберите категорию для удаления","🗑 Kategoriyani va ichidagi mashqlarni o‘chirish":"🗑 Удалить категорию и упражнения","Shaxsiy ma’lumotlar":"Личные данные","Ism yoki nickname":"Имя или никнейм","Planche kunlik set":"Подходы Planche в день","Front Lever kunlik set":"Подходы Front Lever в день","Gym kunlik set":"Подходы Gym в день","2 daqiqa":"2 минуты","3 daqiqa":"3 минуты","5 daqiqa":"5 минуты","Vazn sanasi":"Дата веса","Bo‘y (sm)":"Рост (см)","Vazn (kg)":"Вес (кг)","Ma’lumotlarni saqlash":"Сохранить данные","Bo‘y va vazn faqat hisob-kitob va shaxsiy kuzatuv uchun ishlatiladi.":"Рост и вес используются только для расчётов и личного отслеживания.","Bo‘y-vazn hisoblagichi":"Показатели тела","BMI — tana massasi indeksi (taxminiy ko‘rsatkich)":"ИМТ — индекс массы тела (примерный показатель)","Bo‘y":"Рост","Vazn":"Вес","Hisoblash uchun bo‘y va vaznni kiriting.":"Введите рост и вес для расчёта.","Sportchi media":"Медиа спортсмена","Profil rasmi / avatar":"Фото профиля / аватар","O‘zingizning rasmingizni yuklang.":"Загрузите своё фото.","Rasm tanlash":"Выбрать изображение","Avatarni olib tashlash":"Удалить аватар","Mashg‘ulot videosi":"Видео тренировки","Video qurilmangizda saqlanadi. Keyin yuklab olishingiz mumkin.":"Видео хранится на устройстве. Позже его можно скачать.","Videoni yuklab olish":"Скачать видео","Videoni o‘chirish":"Удалить видео","Hozircha video yuklanmagan.":"Видео пока не загружено.","Ko‘rinish va shaxsiy uslub":"Внешний вид и стиль","Mavzu":"Тема","Rang":"Цвет","Shior":"Девиз","Tayyor dizaynlar":"Готовые стили","Mavzu, asosiy rang va shiorni alohida tanlang.":"Выберите тему, основной цвет и девиз отдельно.","Sportchi uchun eslatma":"Примечание для спортсмена","Mushak massasi ko‘p bo‘lgan sportchilarda BMI tana tarkibini to‘liq aks ettirmasligi mumkin. Bu raqam sog‘liq tashxisi yoki maqsad vazn emas.":"У спортсменов с большей мышечной массой ИМТ может не отражать состав тела. Это число не является диагнозом или целевым весом.","Ilovani sotib olish":"Купить приложение","Til / Language / Язык":"Язык","O‘zbekcha":"Узбекский","English":"Английский","Русский":"Русский","Username":"Имя пользователя","Password":"Пароль","Planche va Front Lever uchun reps yoziladi. Gym mashqlarida esa reps va ko‘tarilgan vazn (kg) alohida saqlanadi; Gym kilogramm natijalari ham o‘z grafigida ko‘rinadi.":"Для Planche и Front Lever записываются повторы. Для Gym повторы и поднятый вес (кг) сохраняются отдельно; результаты веса Gym также отображаются на отдельном графике.","Reps va kg alohida grafiklarda ko‘rsatiladi — shkalalar aralashmaydi. Haftalik va oylikda har kun, yillikda har oy natijasi chiqadi. Nuqtani bossangiz, aniq sana va qiymat ko‘rinadi.":"Повторы и кг отображаются на отдельных графиках, чтобы шкалы не смешивались. В недельном и месячном режиме показываются дни, в годовом — месяцы. Нажмите на точку, чтобы увидеть точную дату и значение.","CALISTHENICS":"CALISTHENICS","YOUR TRAINING SPACE":"ВАШЕ ТРЕНИРОВОЧНОЕ ПРОСТРАНСТВО","ATHLETE PROFILE":"ПРОФИЛЬ СПОРТСМЕНА","Planche":"Planche","Front Lever":"Front Lever","Calisthenics Tracker":"Calisthenics Tracker","Hali set qo‘shilmagan.":"Подходы ещё не добавлены.","Current month":"Текущий месяц","All recorded sets count. Rank updates automatically from this month’s training.":"Учитываются все записанные подходы. Ранг обновляется автоматически по тренировкам этого месяца.","Yangi mashq yaratish":"Создать упражнение","Yangi kategoriya yaratish":"Создать категорию","Mashqni qo‘shish":"Добавить упражнение","Mashqni o‘chirish":"Удалить упражнение","Kategoriyani va ichidagi mashqlarni o‘chirish":"Удалить категорию и упражнения","O‘chirish":"Удалить","Saqlash":"Сохранить","Reps":"Повторы","Hold":"Удержание","Soniya":"Секунды","Takror":"Повторения","Record qiymatini kiriting.":"Введите значение рекорда.","Reps yoki kg qiymatini kiriting.":"Введите количество повторов или вес в кг.","Kun":"День","Oy":"Месяц","Hafta":"Неделя","Dam":"Отдых","Mashq":"Тренировка","ATHLETE TRACKER • TRAIN SMART":"ТРЕКЕР СПОРТСМЕНА • ТРЕНИРУЙТЕСЬ УМНО","Gym mashqini tanlang":"Выберите упражнение Gym","Masalan: Athlete":"например: Athlete","Masalan: Wide Planche Push Ups":"например: Wide Planche Push Ups","Masalan: Maltese":"например: Maltese","Hali Gym mashqi yaratilmagan.":"Упражнения Gym ещё не созданы.","Takror (reps)":"Повторения (reps)","Hold (soniya)":"Удержание (секунды)","Kecha:":"Вчера:","Eng yaxshi:":"Лучший результат:","Ma’lumot yo‘q":"Нет данных","Jami":"Всего","set":"подходов","ta mashg‘ulot":"тренировок","o‘rtacha":"в среднем","CALISTHENICS TRACKER":"ТРЕКЕР CALISTHENICS"},"uz":{}};
  const STORE='calisthenics_ui_language_v3';
  let current='uz';
  const originals=new WeakMap();
@@ -791,7 +790,6 @@ let url=c.toDataURL("image/png");$("preview").src=url;$("preview").hidden=false;
      const raw=originals.get(node); const key=raw.trim(); if(!key) continue;
      let value=dict[key];
      if(value===undefined){
-       // Translate a text node even when punctuation/spacing differs, without touching embedded exercise labels.
        const trimmed=key.replace(/[：:]$/,'');
        if(dict[trimmed]!==undefined) value=dict[trimmed]+(key.endsWith(':')?':':'');
      }
@@ -811,13 +809,11 @@ let url=c.toDataURL("image/png");$("preview").src=url;$("preview").hidden=false;
    if(login)login.addEventListener('change',()=>window.setTrackerLanguage(login.value));
    if(app)app.addEventListener('change',()=>window.setTrackerLanguage(app.value));
    translate();
-   // Re-translate newly rendered interface labels; original exercise names remain excluded.
    const obs=new MutationObserver(()=>translate()); obs.observe(document.body,{childList:true,subtree:true});
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
-
 
 <!-- Firebase connection -->
 <script type="module">
@@ -846,151 +842,168 @@ let url=c.toDataURL("image/png");$("preview").src=url;$("preview").hidden=false;
   const rawRemove = Storage.prototype.removeItem;
   const ACTIVE_KEY = "ct_auth_active_user_v1";
   const AUTH_KEY = "ct_auth_accounts_v1";
-  const localKey = (u,k) => "ct_user_" + u + "__" + k;
+  const localKey = (u, k) => "ct_user_" + u + "__" + k;
   let syncQueue = Promise.resolve();
   let lastLocalWriteAt = 0;
 
   function parseJSON(value) {
     try { return JSON.parse(value || "{}"); } catch (_) { return {}; }
   }
+
   function applyCloudSnapshot(username, cloud) {
     if (!cloud) return;
     let changed = false;
     if (typeof cloud.tracker === "string") {
       const key = localKey(username, "calisthenicsTrackerV2");
-      if (rawGet.call(localStorage,key) !== cloud.tracker) {
-        rawSet.call(localStorage,key,cloud.tracker); changed = true;
+      if (rawGet.call(localStorage, key) !== cloud.tracker) {
+        rawSet.call(localStorage, key, cloud.tracker);
+        changed = true;
       }
     }
     if (typeof cloud.profile === "string") {
       const key = localKey(username, "calisthenicsAthleteProfile");
-      if (rawGet.call(localStorage,key) !== cloud.profile) {
-        rawSet.call(localStorage,key,cloud.profile); changed = true;
+      if (rawGet.call(localStorage, key) !== cloud.profile) {
+        rawSet.call(localStorage, key, cloud.profile);
+        changed = true;
       }
     }
-    if (changed && rawGet.call(localStorage,ACTIVE_KEY) === username) {
+    if (changed && rawGet.call(localStorage, ACTIVE_KEY) === username) {
       try {
-        if (typeof db !== "undefined") db = parseJSON(cloud.tracker);
+        if (typeof db !== "undefined" && typeof cloud.tracker === "string") db = parseJSON(cloud.tracker);
         if (typeof syncCustomExercises === "function") syncCustomExercises();
         if (typeof refreshRecordFilter === "function") refreshRecordFilter();
         if (typeof loadProfile === "function") loadProfile();
         if (typeof renderCustomExerciseList === "function") renderCustomExerciseList();
         if (typeof render === "function") render();
         if (typeof paintAvatar === "function") paintAvatar();
-      } catch (e) { console.error("Cloud data apply:",e); }
+      } catch (e) { console.error("Cloud data apply:", e); }
     }
   }
 
-  window.__firestoreCreateUser = async (username,password) => {
+  window.__firestoreCreateUser = async (username, password) => {
     try {
-      const userRef = doc(fsDb,"ct_users",username);
+      const userRef = doc(fsDb, "ct_users", username);
       const existing = await getDoc(userRef);
-      if (existing.exists()) return {ok:false,error:"Bu username band."};
-      await setDoc(userRef,{username,password,role:"user",createdAt:new Date().toISOString()});
-      await setDoc(doc(fsDb,"ct_data",username),{
-        tracker:"{}",profile:"{}",updatedAt:new Date().toISOString()
+      if (existing.exists()) return { ok: false, error: "Bu username band." };
+      await setDoc(userRef, { username, password, role: "user", createdAt: new Date().toISOString() });
+      await setDoc(doc(fsDb, "ct_data", username), {
+        tracker: "{}", profile: "{}", updatedAt: new Date().toISOString()
       });
-      return {ok:true};
-    } catch(e) {
-      console.error("Create user:",e);
-      return {ok:false,error:"Firestore xatosi: "+(e.message||e)};
+      await window.__firestoreRefreshLeaderboard();
+      return { ok: true };
+    } catch (e) {
+      console.error("Create user:", e);
+      return { ok: false, error: "Firestore xatosi: " + (e.message || e) };
     }
   };
 
   window.__firestoreListUsers = async () => {
-    const snap = await getDocs(collection(fsDb,"ct_users"));
-    return snap.docs.filter(d => (d.data()||{}).role !== "admin").map(d => d.id).sort();
+    const snap = await getDocs(collection(fsDb, "ct_users"));
+    return snap.docs.filter(d => (d.data() || {}).role !== "admin").map(d => d.id).sort();
   };
 
   window.__firestoreDeleteUser = async username => {
-    await deleteDoc(doc(fsDb,"ct_users",username));
-    await deleteDoc(doc(fsDb,"ct_data",username));
-    for(let i=localStorage.length-1;i>=0;i--){
-      const key=localStorage.key(i);
-      if(key && key.startsWith("ct_user_"+username+"__")) rawRemove.call(localStorage,key);
+    await deleteDoc(doc(fsDb, "ct_users", username));
+    await deleteDoc(doc(fsDb, "ct_data", username));
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith("ct_user_" + username + "__")) rawRemove.call(localStorage, key);
     }
+    await window.__firestoreRefreshLeaderboard();
   };
 
-  window.__firestoreLogin = async (username,password) => {
+  window.__firestoreLogin = async (username, password) => {
     try {
-      const userSnap = await getDoc(doc(fsDb,"ct_users",username));
-      if (!userSnap.exists()) return {ok:false,error:"Username yoki password noto‘g‘ri."};
-      const user = userSnap.data()||{};
+      const userSnap = await getDoc(doc(fsDb, "ct_users", username));
+      if (!userSnap.exists()) return { ok: false, error: "Username yoki password noto‘g‘ri." };
+      const user = userSnap.data() || {};
       if (user.password !== password || user.role === "admin")
-        return {ok:false,error:"Username yoki password noto‘g‘ri."};
-      const dataSnap = await getDoc(doc(fsDb,"ct_data",username));
-      if (dataSnap.exists()) applyCloudSnapshot(username,dataSnap.data());
-      else await setDoc(doc(fsDb,"ct_data",username),{tracker:"{}",profile:"{}"});
-      return {ok:true};
-    } catch(e) {
-      console.error("Login:",e);
-      return {ok:false,error:"Serverga ulanib bo‘lmadi: "+(e.message||e)};
+        return { ok: false, error: "Username yoki password noto‘g‘ri." };
+      const dataSnap = await getDoc(doc(fsDb, "ct_data", username));
+      if (dataSnap.exists()) applyCloudSnapshot(username, dataSnap.data());
+      else await setDoc(doc(fsDb, "ct_data", username), { tracker: "{}", profile: "{}" });
+      return { ok: true };
+    } catch (e) {
+      console.error("Login:", e);
+      return { ok: false, error: "Serverga ulanib bo‘lmadi: " + (e.message || e) };
     }
   };
 
-  window.__firebaseSyncStorage = (username,key,value) => {
+  window.__firebaseSyncStorage = (username, key, value) => {
     let field = null;
     if (key === "calisthenicsTrackerV2") field = "tracker";
     if (key === "calisthenicsAthleteProfile") field = "profile";
     if (!field) return;
     lastLocalWriteAt = Date.now();
     syncQueue = syncQueue.then(() =>
-      setDoc(doc(fsDb,"ct_data",username),{
-        [field]:value,updatedAt:new Date().toISOString()
-      },{merge:true})
-    ).catch(e=>console.error("Firebase saqlash xatosi:",e));
+      setDoc(doc(fsDb, "ct_data", username), {
+        [field]: value, updatedAt: new Date().toISOString()
+      }, { merge: true })
+    ).catch(e => console.error("Firebase saqlash xatosi:", e));
   };
 
   window.__firestoreGetLeaderboard = async () => {
-    const [usersSnap,dataSnap] = await Promise.all([
-      getDocs(collection(fsDb,"ct_users")),getDocs(collection(fsDb,"ct_data"))
+    const [usersSnap, dataSnap] = await Promise.all([
+      getDocs(collection(fsDb, "ct_users")), getDocs(collection(fsDb, "ct_data"))
     ]);
-    const dataMap={};
-    dataSnap.forEach(d=>dataMap[d.id]=d.data()||{});
-    const rows=[];
-    usersSnap.forEach(d=>{
-      const user=d.data()||{};
-      if(user.role==="admin")return;
-      const cloud=dataMap[d.id]||{};
-      const tracker=parseJSON(cloud.tracker),profile=parseJSON(cloud.profile);
-      rows.push({username:d.id,displayName:(profile.nickname||profile.name||d.id).toString(),tracker});
+    const dataMap = {};
+    dataSnap.forEach(d => dataMap[d.id] = d.data() || {});
+    const rows = [];
+    usersSnap.forEach(d => {
+      const user = d.data() || {};
+      if (user.role === "admin") return;
+      const cloud = dataMap[d.id] || {};
+      const tracker = parseJSON(cloud.tracker);
+      const profile = parseJSON(cloud.profile);
+      rows.push({
+        username: d.id,
+        displayName: (profile.nickname || profile.name || d.id).toString(),
+        tracker,
+        profileRaw: typeof cloud.profile === "string" ? cloud.profile : "{}"
+      });
     });
     return rows;
   };
 
   window.__firestoreRefreshLeaderboard = async () => {
     try {
-      const rows=await window.__firestoreGetLeaderboard();
-      const users={};
-      const profileDocs = await Promise.all(rows.map(row=>getDoc(doc(fsDb,"ct_data",row.username))));
-      rows.forEach((row,index)=>{
-        users[row.username]={role:"user"};
-        rawSet.call(localStorage,localKey(row.username,"calisthenicsTrackerV2"),JSON.stringify(row.tracker||{}));
-        const cloudData=profileDocs[index].data()||{};
-        rawSet.call(localStorage,localKey(row.username,"calisthenicsAthleteProfile"),cloudData.profile||"{}");
+      const rows = await window.__firestoreGetLeaderboard();
+      const users = {};
+      const activeUser = rawGet.call(localStorage, ACTIVE_KEY);
+      rows.forEach(row => {
+        users[row.username] = { role: "user" };
+        if (row.username === activeUser) return;
+        rawSet.call(localStorage, localKey(row.username, "calisthenicsTrackerV2"), JSON.stringify(row.tracker || {}));
+        rawSet.call(localStorage, localKey(row.username, "calisthenicsAthleteProfile"), row.profileRaw || "{}");
       });
-      rawSet.call(localStorage,AUTH_KEY,JSON.stringify({users}));
-      if(typeof renderGlobalLeaderboard==="function")renderGlobalLeaderboard();
-    } catch(e){console.error("Leaderboard sync:",e);}
+      rawSet.call(localStorage, AUTH_KEY, JSON.stringify({ users }));
+      if (typeof renderGlobalLeaderboard === "function") renderGlobalLeaderboard();
+    } catch (e) { console.error("Leaderboard sync:", e); }
   };
 
-  const activeUser = rawGet.call(localStorage,ACTIVE_KEY);
-  if(activeUser && activeUser!=="__locked__"){
-    const dataRef=doc(fsDb,"ct_data",activeUser);
+  const activeUser = rawGet.call(localStorage, ACTIVE_KEY);
+  let unsubData = null;
+  if (activeUser && activeUser !== "__locked__") {
+    const dataRef = doc(fsDb, "ct_data", activeUser);
     try {
-      const snap=await getDoc(dataRef);
-      if(snap.exists())applyCloudSnapshot(activeUser,snap.data());
-    } catch(e){console.error("Initial cloud load:",e);}
-    onSnapshot(dataRef,snap=>{
-      if(!snap.exists() || snap.metadata.hasPendingWrites)return;
-      if(Date.now()-lastLocalWriteAt<1500)return;
-      applyCloudSnapshot(activeUser,snap.data());
-    },e=>console.error("Cloud listener:",e));
+      const snap = await getDoc(dataRef);
+      if (snap.exists()) applyCloudSnapshot(activeUser, snap.data());
+    } catch (e) { console.error("Initial cloud load:", e); }
+    unsubData = onSnapshot(dataRef, snap => {
+      if (!snap.exists() || snap.metadata.hasPendingWrites) return;
+      if (Date.now() - lastLocalWriteAt < 1500) return;
+      applyCloudSnapshot(activeUser, snap.data());
+    }, e => console.error("Cloud listener:", e));
   }
 
-  await window.__firestoreRefreshLeaderboard();
   window.__firebaseReady = Promise.resolve(true);
   window.dispatchEvent(new Event("firestore-ready"));
+
+  // Leaderboard sinxronizatsiyasi fonda (login/sahifa ochilishini bloklamaydi)
+  window.__firestoreRefreshLeaderboard();
+  window.addEventListener("beforeunload", () => {
+    if (typeof unsubData === "function") unsubData();
+  });
 </script>
 
 </body></html>
