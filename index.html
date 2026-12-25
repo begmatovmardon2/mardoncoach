@@ -799,4 +799,32 @@ let url=c.toDataURL("image/png");$("preview").src=url;$("preview").hidden=false;
 })();
 </script>
 
+
+
+<!-- Firebase SDK initialization -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+  import { getFirestore } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyB7GY6dsV_IFxHHtPi3TcFY_ngvFtjGC6w",
+    authDomain: "mardononlinecoaching.firebaseapp.com",
+    projectId: "mardononlinecoaching",
+    storageBucket: "mardononlinecoaching.firebasestorage.app",
+    messagingSenderId: "412803661369",
+    appId: "1:412803661369:web:85845627cf8642d26257e8",
+    measurementId: "G-ZLH30BPY8R"
+  };
+
+  try {
+    const firebaseApp = initializeApp(firebaseConfig);
+    const firestore = getFirestore(firebaseApp);
+    window.firebaseApp = firebaseApp;
+    window.firebaseDb = firestore;
+    console.info("Firebase SDK ulandi. Firestore tayyor.");
+  } catch (error) {
+    console.error("Firebase ulanishida xatolik:", error);
+  }
+</script>
+
 </body></html>
