@@ -2544,7 +2544,7 @@ FREE|BEPUL|FREE|БЕСПЛАТНО
   const auth = getAuth(app);
   const ADMIN_EMAIL = "mardonworkout@gmail.com";
   const mail = u => u + "@ct-users.app";
-  const norm = u => { const v = String(u || "").trim().toLowerCase(); if (!/^[a-z0-9_-]+(\.[a-z0-9_-]+)*$/.test(v) || v.length < 3 || v.length > 30) throw new Error("Username: 3–30 ta lotin harfi, raqam, _ - ."); return v; };
+  const norm = u => { const v = String(u || "").trim().toLowerCase().replace(/['`‘’ʻʼ]/g, "").replace(/\s+/g, "_"); if (!/^[a-z0-9_-]+(\.[a-z0-9_-]+)*$/.test(v) || v.length < 3 || v.length > 30) throw new Error("Username: 3–30 ta lotin harfi, raqam, _ - ."); return v; };
   window.__adminLogin = async pass => { try { await signInWithEmailAndPassword(auth, ADMIN_EMAIL, pass); return true; } catch (e) { return false; } };
   window.__signOut = () => signOut(auth);
 
@@ -2677,12 +2677,18 @@ FREE|BEPUL|FREE|БЕСПЛАТНО
   const makeUser = async (a, username, password) => {
     try {
       const u = norm(username);
-      await createUserWithEmailAndPassword(a, mail(u), password);
+      try { await createUserWithEmailAndPassword(a, mail(u), password); }
+      catch (e) {
+        if (e.code !== "auth/email-already-in-use") throw e;
+        // An earlier attempt may have created the login but not the profile: finish it.
+        try { await signInWithEmailAndPassword(a, mail(u), password); } catch (_) { throw e; }
+        if ((await getDoc(doc(fsDb, "ct_users", u))).exists()) throw e;
+      }
       await setDoc(doc(fsDb, "ct_users", u), { username: u, role: "user", createdAt: new Date().toISOString() });
       await setDoc(doc(fsDb, "ct_data", u), { tracker: "{}", profile: "{}", updatedAt: new Date().toISOString() });
       return { ok: true, username: u };
     } catch (e) {
-      return { ok: false, error: e.code === "auth/email-already-in-use" ? "Bu username band." : (e.message || String(e)) };
+      return { ok: false, error: e.code === "auth/email-already-in-use" ? "Bu username band." : (e.code === "permission-denied" ? "Ruxsat yo‘q: Firestore Rules yoki eski ct_users ma’lumotini tekshiring." : (e.code || e.message || String(e))) };
     }
   };
   window.__firestoreCreateUser = async (username, password) => {
