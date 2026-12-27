@@ -351,32 +351,11 @@ button:active,.preset-btn:active{transform:scale(.95)}
  .workout-plan-selected-video-row>.workout-plan-sets>button:nth-of-type(2){width:32px!important;min-width:32px!important}
 }
 </style>
-<script>
-/* YouTube havolasi qo'yilgan <video> o'rniga ilova ichida pleyer ko'rsatadi */
-window.ytId=v=>(String(v||"").match(/^https?:\/\/(?:www\.|m\.)?(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/))([\w-]{11})/)||[])[1]||"";
-(function(){
-  const frames=new Map();
-  function sync(){
-    frames.forEach((f,v)=>{if(!v.isConnected||v.hidden||window.ytId(v.getAttribute("src"))!==f.dataset.id){f.remove();frames.delete(v);v.style.visibility="";v.style.position="";v.style.height="";}});
-    document.querySelectorAll("video[src]").forEach(v=>{
-      const id=window.ytId(v.getAttribute("src"));
-      if(!id||v.hidden)return;
-      let f=frames.get(v);
-      if(!f){
-        f=document.createElement("iframe");f.dataset.id=id;
-        f.src="https://www.youtube.com/embed/"+id+"?playsinline=1&rel=0";
-        f.referrerPolicy="strict-origin-when-cross-origin";
-        f.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";f.allowFullscreen=true;
-        f.style.cssText="display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:12px";
-        frames.set(v,f);
-      }
-      if(v.nextSibling!==f)v.after(f);
-      if(v.style.position!=="absolute"){v.style.visibility="hidden";v.style.position="absolute";v.style.height="0";}
-    });
-  }
-  new MutationObserver(sync).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:["src","hidden"]});
-})();
-</script>
+<style>
+/* Video o'z shaklida tursin: atrofida qora joy bo'lmasin */
+video{width:auto!important;height:auto!important;min-height:0!important;max-width:100%!important;max-height:65vh;margin-left:auto!important;margin-right:auto!important;background:transparent!important;aspect-ratio:auto!important}
+video:not([hidden]){display:block}
+</style>
 </head>
 <body>
 
@@ -454,14 +433,12 @@ window.ytId=v=>(String(v||"").match(/^https?:\/\/(?:www\.|m\.)?(?:youtu\.be\/|yo
   <label id="adminExerciseNewDirectionLabel" hidden>Yangi Workout kategoriyasi qaysi yo‘nalishda?</label><select id="adminExerciseNewDirection" hidden style="width:100%"><option value="planche">Planche</option><option value="front">Front Lever</option></select>
   <label>Mashq nomi</label><input id="adminExerciseName" placeholder="Mashq nomi">
   <label>Mashq turi</label><select id="adminExerciseType" style="width:100%"><option value="reps">Reps</option><option value="hold">Hold</option></select>
-  <label>YouTube havolasi (ixtiyoriy)</label><input id="adminExerciseYt" type="url" placeholder="https://youtu.be/...">
   <label>Video (ixtiyoriy; 1 daqiqalik videodan ham 3 soniya qirqib olinadi)</label><input id="adminExerciseVideo" type="file" accept="video/*">
   <label>Video boshlanish vaqti (soniya)</label><input id="adminExerciseVideoStart" type="number" min="0" step="0.1" value="0">
   <div class="auth-actions"><button id="adminAddExercise" type="button">＋ Umumiy mashq qo‘shish</button></div>
   <hr style="border-color:#ffffff22;margin:16px 0">
   <h3>Mavjud ilova mashqiga video biriktirish</h3><p class="muted">Bu yerda ilovada avvaldan bor Planche va Front Lever mashqlariga ham video qo‘yishingiz mumkin. Video barcha foydalanuvchilarda chiqadi.</p>
   <label>Mashqni tanlang</label><select id="adminExistingVideoExercise" style="width:100%"><option value="">Mashqni tanlang</option></select>
-  <label>YouTube havolasi</label><input id="adminExistingYt" type="url" placeholder="https://youtu.be/...">
   <label>Video fayli</label><input id="adminExistingVideoFile" type="file" accept="video/*">
   <label>Videodan boshlanish vaqti (soniya)</label><input id="adminExistingVideoStart" type="number" min="0" step="0.1" value="0">
   <div class="auth-actions"><button id="adminSaveExistingVideo" type="button">Tanlangan mashqqa videoni saqlash</button></div>
@@ -862,7 +839,7 @@ window.ytId=v=>(String(v||"").match(/^https?:\/\/(?:www\.|m\.)?(?:youtu\.be\/|yo
    if(isNew&&!category){alert("Yangi kategoriya nomini kiriting.");return;}
    if(!["planche","front","gym"].includes(group)){alert("Kategoriya yo‘nalishini tanlang.");return;}
    addSharedBtn.disabled=true;
-   try{const videoFile=document.getElementById("adminExerciseVideo")?.files?.[0];const yt=document.getElementById("adminExerciseYt").value.trim();if(yt&&!window.ytId(yt)){alert("YouTube havolasi noto‘g‘ri.");return;}const videoData=yt||(videoFile?await readShortExerciseVideo(videoFile,document.getElementById("adminExerciseVideoStart")?.value):"");if(videoData===null)return;await window.__firestoreAddSharedExercise({section,group,category,name,type,videoData});document.getElementById("adminExerciseYt").value="";
+   try{const videoFile=document.getElementById("adminExerciseVideo")?.files?.[0];const videoData=videoFile?await readShortExerciseVideo(videoFile,document.getElementById("adminExerciseVideoStart")?.value):"";if(videoData===null)return;await window.__firestoreAddSharedExercise({section,group,category,name,type,videoData});
      document.getElementById("adminExerciseName").value="";adminCategory.value="";document.getElementById("adminExerciseVideo").value="";
      await window.renderSharedExerciseAdmin();await window.renderSharedExerciseCatalog();await refreshAdminExerciseGroups();
      alert("Mashq barcha foydalanuvchilar uchun saqlandi.");
@@ -880,14 +857,12 @@ window.ytId=v=>(String(v||"").match(/^https?:\/\/(?:www\.|m\.)?(?:youtu\.be\/|yo
  refreshAdminExistingVideoExercises();setTimeout(refreshAdminExistingVideoExercises,1200);
  document.getElementById("adminSaveExistingVideo")?.addEventListener("click",async()=>{
    const val=existingVideoSelect?.value,file=document.getElementById("adminExistingVideoFile")?.files?.[0];
-   const yt=document.getElementById("adminExistingYt").value.trim();
-   if(yt&&!window.ytId(yt)){alert("YouTube havolasi noto‘g‘ri.");return;}
-   if(!val||(!file&&!yt)){alert("Mashqni tanlang va havola yoki fayl qo‘ying.");return;}
+   if(!val||!file){alert("Mashq va video faylini tanlang.");return;}
    const [section,group,category,...rest]=val.split("::"),type=rest.pop()||"reps",name=rest.join("::");
    const btn=document.getElementById("adminSaveExistingVideo");btn.disabled=true;
-   try{const data=yt||await readShortExerciseVideo(file,document.getElementById("adminExistingVideoStart")?.value);if(data===null)return;
+   try{const data=await readShortExerciseVideo(file,document.getElementById("adminExistingVideoStart")?.value);if(data===null)return;
      await window.__firestoreSetSharedExerciseVideo({section,group,category,name,type,videoData:data});
-     document.getElementById("adminExistingVideoFile").value="";document.getElementById("adminExistingYt").value="";document.getElementById("adminExistingVideoStart").value="0";
+     document.getElementById("adminExistingVideoFile").value="";document.getElementById("adminExistingVideoStart").value="0";
      await window.renderSharedExerciseAdmin?.();await window.renderSharedExerciseCatalog?.();
      alert("Video tanlangan mashqqa biriktirildi va barcha foydalanuvchilarga saqlandi.");
    }catch(e){alert("Videoni saqlashda xatolik: "+(e.message||e));}finally{btn.disabled=false;}
