@@ -1,7 +1,26 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8"><script>
+/* Video tuzatish: "codecs=vp9,opus" ichidagi vergul data: havolani buzadi */
+(function(){
+  const d=Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype,"src"),cache=new Map();
+  function toBlobUrl(v){
+    if(cache.has(v))return cache.get(v);
+    const i=v.indexOf(";base64,"); if(i<0)return v;
+    try{
+      const bin=atob(v.slice(i+8)),b=new Uint8Array(bin.length);
+      for(let n=0;n<bin.length;n++)b[n]=bin.charCodeAt(n);
+      const url=URL.createObjectURL(new Blob([b],{type:v.slice(5,i).split(";")[0]}));
+      cache.set(v,url); return url;
+    }catch(e){console.error("Video:",e);return v;}
+  }
+  Object.defineProperty(HTMLMediaElement.prototype,"src",{configurable:true,enumerable:true,get:d.get,
+    set(v){d.set.call(this,typeof v==="string"&&v.startsWith("data:video/")?toBlobUrl(v):v);}});
+})();
+</script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Calisthenics Tracker</title>
 <style>
 :root{--bg:#f3f6fb;--card:#fff;--ink:#172033;--muted:#68758a;--line:#e2e8f0;--blue:#2563eb;--green:#059669}
