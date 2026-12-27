@@ -504,7 +504,22 @@ button:active,.preset-btn:active{transform:scale(.95)}
    finally{btn.disabled=false;}
  };
 
- document.getElementById("publicRegister").onclick=async()=>{
+ let registerMode=false;
+  const setRegisterMode=on=>{
+    registerMode=on;
+    const $id=id=>document.getElementById(id);
+    document.querySelector("#authGate h2").textContent=on?"Ro‘yxatdan o‘tish":"Login";
+    $id("authSubmit").parentElement.style.display=on?"none":"";
+    $id("publicRegister").textContent=on?"Akkaunt yaratish":"＋ Yangi akkaunt yaratish";
+    $id("backToLogin").hidden=!on;
+    $id("loginUser").value="";$id("loginPass").value="";error.textContent="";
+  };
+  const back=document.createElement("button");
+  back.id="backToLogin";back.type="button";back.className="secondary";back.textContent="← Orqaga";
+  back.style.cssText="width:100%;margin-top:10px";back.hidden=true;back.onclick=()=>setRegisterMode(false);
+  document.getElementById("publicRegister").after(back);
+  document.getElementById("publicRegister").onclick=async()=>{
+    if(!registerMode){setRegisterMode(true);return;}
    const u=document.getElementById("loginUser").value.trim();
    const p=document.getElementById("loginPass").value;
    if(!u||!p){showError("Ro‘yxatdan o‘tish uchun username va password kiriting.");return;}
@@ -514,7 +529,7 @@ button:active,.preset-btn:active{transform:scale(.95)}
      await waitFirebase();
      const result=await window.__firestoreCreateUser(u,p);
      if(!result.ok){showError(result.error||"Akkaunt yaratilmadi.");return;}
-     put(ACTIVE_KEY,result.username);location.reload();
+     await window.__signOut();setRegisterMode(false);document.getElementById("loginUser").value=result.username;error.textContent="Akkaunt yaratildi. Endi password yozib, Login bosing.";
    }catch(e){showError("Akkaunt yaratishda xatolik: "+(e.message||e));}
    finally{btn.disabled=false;}
  };
@@ -642,8 +657,8 @@ button:active,.preset-btn:active{transform:scale(.95)}
      const recorder=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:300000,audioBitsPerSecond:48000}:{videoBitsPerSecond:300000});
      const chunks=[];recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
      const finished=new Promise((resolve,reject)=>{recorder.onstop=()=>resolve(new Blob(chunks,{type:recorder.mimeType||"video/webm"}));recorder.onerror=()=>reject(new Error("Videoni qirqishda xatolik."));});
-     await video.play();recorder.start();
-     await new Promise(resolve=>setTimeout(resolve,3000));
+     video.loop=true;await video.play();await new Promise(r=>{recorder.onstart=r;recorder.start();});
+     await new Promise(resolve=>setTimeout(resolve,3300));
      if(recorder.state!="inactive")recorder.stop();
      const blob=await finished;if(drawFrame)cancelAnimationFrame(drawFrame);stream.getTracks().forEach(t=>t.stop());video.pause();
      if(blob.size>400*1024){alert("Qirqilgan video 400 KB dan katta chiqdi. Pastroq sifatli yoki kichikroq video tanlang.");return null;}
