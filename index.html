@@ -2582,7 +2582,7 @@ FREE|BEPUL|FREE|БЕСПЛАТНО
 <script type="module">
   import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
   import {
-    getFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs, onSnapshot
+    getFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs, onSnapshot, writeBatch, deleteField
   } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
   import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
@@ -2889,12 +2889,66 @@ FREE|BEPUL|FREE|БЕСПЛАТНО
   onAuthStateChanged(auth, user => {
     stops.forEach(x => x()); stops = [];
     if (!user) { exercises = []; ready = new Promise(r => loaded = r); return; }
-    stops = [listenData(), onSnapshot(collection(fsDb, "ct_exercises"), snap => {
-      exercises = snap.docs.map(d => d.data()); window.adminSharedExercises = exercises.filter(x => !x.deletedAt); loaded();
-      window.renderSharedExerciseCatalog?.();
+    let run = Promise.resolve(), off = false;
+    stops = [listenData(), () => { off = true; }, onSnapshot(indexRef(), snap => {
+      run = run.then(async () => {
+        const list = await loadExercises(snap.data() || {});
+        if (off) return;
+        exercises = list; window.adminSharedExercises = list.filter(x => !x.deletedAt); loaded();
+        window.renderSharedExerciseCatalog?.();
+      }).catch(e => { console.error(e); loaded(); });
     }, e => { console.error(e); loaded(); })];
   });
-  const put = item => setDoc(doc(fsDb, "ct_exercises", item.id), item);
+
+  // Each video is downloaded once, kept on the phone, and fetched again only when the admin changes it.
+  const indexRef = () => doc(fsDb, "ct_settings", "exercise_index");
+  let cacheDB;
+  const cacheRun = async (mode, work) => {
+    try {
+      cacheDB = cacheDB || new Promise((res, rej) => {
+        const r = indexedDB.open("wa_exercise_cache", 1);
+        r.onupgradeneeded = () => r.result.createObjectStore("items");
+        r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+      });
+      const d = await cacheDB;
+      return await new Promise((res, rej) => {
+        const req = work(d.transaction("items", mode).objectStore("items"));
+        req.onsuccess = () => res(req.result); req.onerror = () => rej(req.error);
+      });
+    } catch (e) { return undefined; }
+  };
+  const cacheGet = id => cacheRun("readonly", s => s.get(id));
+  const cachePut = (id, value) => cacheRun("readwrite", s => s.put(value, id));
+  async function loadExercises(index) {
+    if (!index.complete) {
+      // No list of versions yet: read everything. The admin creates the list once.
+      const all = await getDocs(collection(fsDb, "ct_exercises"));
+      if (auth.currentUser?.email === ADMIN_EMAIL) {
+        const items = {};
+        all.docs.forEach(d => items[d.id] = Date.now());
+        await setDoc(indexRef(), { complete: true, items }, { merge: true });
+      }
+      return all.docs.map(d => d.data());
+    }
+    const items = index.items || {}, out = [];
+    for (const id of Object.keys(items).sort()) {
+      const saved = await cacheGet(id);
+      if (saved && saved.stamp === items[id]) { out.push(saved.data); continue; }
+      try {
+        const d = await getDoc(doc(fsDb, "ct_exercises", id));
+        if (!d.exists()) continue;
+        out.push(d.data());
+        await cachePut(id, { stamp: items[id], data: d.data() });
+      } catch (e) { console.error(e); if (saved) out.push(saved.data); }
+    }
+    return out;
+  }
+  const put = item => {
+    const b = writeBatch(fsDb);
+    b.set(doc(fsDb, "ct_exercises", item.id), item);
+    b.set(indexRef(), { items: { [item.id]: Date.now() } }, { merge: true });
+    return b.commit();
+  };
   const newId = () => "ex_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
   const same = (x, i) => !x.deletedAt && String(x.name).toLowerCase() === String(i.name).toLowerCase() && x.group === i.group && x.section === i.section;
   window.__firestoreGetSharedExercises = async all => {
@@ -2911,7 +2965,12 @@ FREE|BEPUL|FREE|БЕСПЛАТНО
     const old = exercises.find(x => same(x, item));
     await put(old ? { ...old, videoData: item.videoData } : { ...item, id: newId(), videoOnly: true });
   };
-  window.__firestoreDeleteSharedExercise = id => deleteDoc(doc(fsDb, "ct_exercises", id));
+  window.__firestoreDeleteSharedExercise = id => {
+    const b = writeBatch(fsDb);
+    b.delete(doc(fsDb, "ct_exercises", id));
+    b.set(indexRef(), { items: { [id]: deleteField() } }, { merge: true });
+    return b.commit();
+  };
 
   window.__firebaseReady = Promise.resolve(true);
   window.dispatchEvent(new Event("firestore-ready"));
