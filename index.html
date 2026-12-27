@@ -2028,8 +2028,23 @@ $("saveProfile").onclick=()=>{
          minus.type="button";
          minus.className="workout-plan-card-minus";
          minus.textContent="−";
-         const value=document.createElement("strong");
-         value.className="workout-plan-card-set-value";
+         const value=document.createElement("input");
+value.type="text";value.inputMode="numeric";value.maxLength=2;value.placeholder="0";
+value.className="workout-plan-card-set-value";
+value.style.cssText="width:56px;min-width:0;flex:1 1 0;text-align:center;padding:8px 2px;margin:0;border-radius:10px;border:1px solid #8b5cf6;background:#0b1729";
+value.onfocus=()=>value.select();
+value.onclick=ev=>ev.stopPropagation();
+value.onkeydown=ev=>{ev.stopPropagation();if(ev.key==="Enter")value.blur();};
+value.onchange=()=>{
+  const n=Math.min(99,parseInt(value.value.replace(/\D/g,""),10)||0);
+  let current=selectedPlan.find(x=>x.name===e.name);
+  if(n===0)selectedPlan=selectedPlan.filter(x=>x.name!==e.name);
+  else{
+    if(!current){current={name:e.name,sets:0};selectedPlan.push(current);}
+    current.sets=n;activeExerciseName=e.name;
+  }
+  persistSelectedPlan();renderPlan();renderPlanExerciseRows();renderExerciseOptions();update();
+};
          const plus=document.createElement("button");
          plus.type="button";
          plus.className="workout-plan-card-plus";
@@ -2043,7 +2058,7 @@ $("saveProfile").onclick=()=>{
          const syncSetControls=()=>{
            const current=selectedPlan.find(x=>x.name===e.name);
            const n=current?Number(current.sets)||0:0;
-           value.textContent=String(n);
+           value.value=n?String(n):"";
            setInfo.textContent=n>0?("Rejadagi set: "+n+" ta"):"Set qo‘shish uchun + ni bosing";
            minus.disabled=n<=0;
            cancel.hidden=n<=0;
