@@ -2968,6 +2968,32 @@ button.secondary,
  .timer-duration-control{min-width:105px!important;flex:1 1 105px!important}
 }
 </style>
+<script>
+(function(){
+  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  var installed=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
+  if(!ios||installed)return;
+  var b=document.createElement("div");
+  b.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2147483647;background:#fff;color:#111;border-radius:16px;padding:14px 16px;box-shadow:0 8px 30px #0008;font:14px/1.5 -apple-system,sans-serif";
+  var T={
+    uz:["Ilovani iPhone’ga o‘rnatish","Safari’da <b>Ulashish</b> (⬆️) tugmasini bosing (ko‘rinmasa, avval ⋯)","<b>Bosh ekranga qo‘shish</b> ni tanlang","<b>Qo‘shish</b> ni bosing","Yopish"],
+    ru:["Установить приложение на iPhone","В Safari нажмите <b>Поделиться</b> (⬆️) (если не видно, сначала ⋯)","Выберите <b>На экран «Домой»</b>","Нажмите <b>Добавить</b>","Закрыть"],
+    en:["Install the app on iPhone","In Safari, tap <b>Share</b> (⬆️) (if hidden, tap ⋯ first)","Choose <b>Add to Home Screen</b>","Tap <b>Add</b>","Close"]
+  };
+  var p=document.createElement("div"),x=document.createElement("button");
+  x.style.cssText="display:block;width:100%;margin-top:10px;padding:10px;border:0;border-radius:10px;background:#000;color:#fff;font-weight:700";
+  x.onclick=function(){b.remove()};
+  function draw(){
+    var t=T[(document.documentElement.lang||"uz").slice(0,2)]||T.uz;
+    p.innerHTML="<b>"+t[0]+"</b><br>1. "+t[1]+"<br>2. "+t[2]+"<br>3. "+t[3];
+    x.textContent=t[4];
+  }
+  draw();
+  new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+  b.append(p,x);
+  document.body.appendChild(b);
+})();
+</script>
 </body>
 </html>
 
