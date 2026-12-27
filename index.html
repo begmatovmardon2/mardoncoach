@@ -1968,7 +1968,7 @@ $("saveProfile").onclick=()=>{
            if(!opening)videoWrap.querySelector("video")?.pause();
          };
          minus.onclick=()=>{item.sets=Math.max(1,item.sets-1);persistSelectedPlan();renderPlan();};
-         plus.onclick=()=>{item.sets=Math.min(99,item.sets+1);persistSelectedPlan();renderPlan();};
+         plus.onclick=()=>{item.sets=Math.min(999,item.sets+1);persistSelectedPlan();renderPlan();};
          remove.onclick=()=>{selectedPlan=selectedPlan.filter(x=>x!==item);persistSelectedPlan();renderPlan();renderPlanExerciseRows();renderExerciseOptions();};
          setControls.append(minus,value,plus,remove);
          row.append(videoButton,name,setControls,videoWrap);
@@ -2029,21 +2029,21 @@ $("saveProfile").onclick=()=>{
          minus.className="workout-plan-card-minus";
          minus.textContent="−";
          const value=document.createElement("input");
-value.type="text";value.inputMode="numeric";value.maxLength=2;value.placeholder="0";
+value.type="text";value.inputMode="numeric";value.maxLength=3;value.placeholder="0";
 value.className="workout-plan-card-set-value";
 value.style.cssText="width:56px;min-width:0;flex:1 1 0;text-align:center;padding:8px 2px;margin:0;border-radius:10px;border:1px solid #8b5cf6;background:#0b1729";
 value.onfocus=()=>value.select();
 value.onclick=ev=>ev.stopPropagation();
 value.onkeydown=ev=>{ev.stopPropagation();if(ev.key==="Enter")value.blur();};
 value.onchange=()=>{
-  const n=Math.min(99,parseInt(value.value.replace(/\D/g,""),10)||0);
+  const n=Math.min(999,parseInt(value.value.replace(/\D/g,""),10)||0);
   let current=selectedPlan.find(x=>x.name===e.name);
   if(n===0)selectedPlan=selectedPlan.filter(x=>x.name!==e.name);
   else{
     if(!current){current={name:e.name,sets:0};selectedPlan.push(current);}
     current.sets=n;activeExerciseName=e.name;
   }
-  persistSelectedPlan();renderPlan();renderPlanExerciseRows();renderExerciseOptions();update();
+  persistSelectedPlan();renderPlan();syncSetControls();renderExerciseOptions();update();
 };
          const plus=document.createElement("button");
          plus.type="button";
@@ -2069,18 +2069,18 @@ value.onchange=()=>{
            if(!current)return;
            current.sets=Math.max(0,(Number(current.sets)||0)-1);
            if(current.sets===0)selectedPlan=selectedPlan.filter(x=>x.name!==e.name);
-           persistSelectedPlan();renderPlan();renderPlanExerciseRows();renderExerciseOptions();update();
+           persistSelectedPlan();renderPlan();syncSetControls();renderExerciseOptions();update();
          };
          plus.onclick=()=>{
            let current=selectedPlan.find(x=>x.name===e.name);
            if(!current){current={name:e.name,sets:0};selectedPlan.push(current);}
-           current.sets=Math.min(99,(Number(current.sets)||0)+1);
+           current.sets=Math.min(999,(Number(current.sets)||0)+1);
            activeExerciseName=e.name;
-           persistSelectedPlan();renderPlan();renderPlanExerciseRows();renderExerciseOptions();update();
+           persistSelectedPlan();renderPlan();syncSetControls();renderExerciseOptions();update();
          };
          cancel.onclick=()=>{
            selectedPlan=selectedPlan.filter(x=>x.name!==e.name);
-           persistSelectedPlan();renderPlan();renderPlanExerciseRows();renderExerciseOptions();update();
+           persistSelectedPlan();renderPlan();syncSetControls();renderExerciseOptions();update();
          };
          setControls.append(minus,value,plus);
          actions.append(setControls,cancel);
