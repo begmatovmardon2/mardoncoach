@@ -3121,7 +3121,8 @@ function totals(u) {
   out.static = Math.min(out.planche, out.front);
   return out;
 }
-const chosen = u => { const t = TITLES.find(x => x.id === users[u]?.title); return t && totals(u)[t.key] >= t.need ? t : null; };
+const titleIds = u => { const x = users[u]; return Array.isArray(x?.titles) ? x.titles : x?.title ? [x.title] : []; };
+const chosen = u => { const sum = totals(u); return titleIds(u).map(id => TITLES.find(t => t.id === id)).filter(t => t && sum[t.key] >= t.need).slice(0, 3); };
 function badge(t, size) {
   const [c, p] = COL[t.need], H = "M0,-28L24,-14V14L0,28L-24,14V-14Z";
   let g = "";
@@ -3160,10 +3161,14 @@ function people(box, title, ids, open) {
 async function profile(u) {
   await load([u], true);
   if (!users[u]) return;
-  const box = sheet(), p = users[u], t = chosen(u), sum = totals(u);
+  const box = sheet(), p = users[u], picked = chosen(u), sum = totals(u);
   if (u !== me) current = u;
   box.append(face(u, 96), el("h2", "margin:8px 0", name(u)));
-  if (t) box.append(badge(t, 76), el("div", "font-weight:800;color:" + COL[t.need][0], t.name));
+  if (picked.length) {
+    const shown = el("div", "display:flex;justify-content:center;gap:10px;flex-wrap:wrap");
+    picked.forEach(t => { const c = el("div", "width:92px"); c.append(badge(t, 76), el("div", "font-weight:800;color:" + COL[t.need][0], t.name)); shown.append(c); });
+    box.append(shown);
+  }
   box.append(el("p", "", `${T("Bo‘y","Рост","Height")}: ${p.height || "—"} · ${T("Vazn","Вес","Weight")}: ${p.weight || "—"} · Set: ${sum.all}`));
   if (u !== me) {
     box.append(el("p", "white-space:pre-wrap", users[u].bio || ""));
@@ -3173,12 +3178,16 @@ async function profile(u) {
   bio.placeholder = T("O‘zingiz haqingizda yozing","Расскажите о себе","About you");
   const save = data => setDoc(doc(db, "ct_public", me), data, { merge: true }).then(() => Object.assign(users[me], data)).catch(fail);
   box.append(bio, el("button", BTN, T("Tavsifni saqlash","Сохранить описание","Save bio"), () => save({ bio: bio.value.trim() })));
-  box.append(el("h4", "", T("Titulni tanlang","Выберите титул","Choose a title")));
+  box.append(el("h4", "", T("Titul tanlang (3 tagacha)","Выберите титулы (до 3)","Choose up to 3 titles")));
   const grid = el("div", "display:grid;grid-template-columns:repeat(3,1fr);gap:8px");
   TITLES.forEach(x => {
     const open = sum[x.key] >= x.need;
-    const c = el("div", `padding:6px;border-radius:12px;font-size:12px;border:2px solid ${t?.id === x.id ? "#fff" : "transparent"};opacity:${open ? 1 : 0.35}`, null,
-      open ? () => save({ title: x.id }).then(() => profile(me)) : null);
+    const c = el("div", `padding:6px;border-radius:12px;font-size:12px;border:2px solid ${picked.includes(x) ? "#fff" : "transparent"};opacity:${open ? 1 : 0.35}`, null,
+      open ? () => {
+        const ids = picked.map(t => t.id);
+        if (!ids.includes(x.id) && ids.length >= 3) return alert(T("Ko‘pi bilan 3 ta titul. Avval bittasini olib tashlang.", "Не более 3 титулов. Сначала уберите один.", "Up to 3 titles. Remove one first."));
+        save({ titles: ids.includes(x.id) ? ids.filter(i => i !== x.id) : [...ids, x.id] }).then(() => profile(me));
+      } : null);
     c.append(badge(x, 68), el("div", "font-weight:700", x.name), el("div", "color:#94a3b8", Math.min(sum[x.key], x.need) + " / " + x.need));
     grid.append(c);
   });
@@ -3222,8 +3231,8 @@ async function rank() {
     box.replaceChildren(...ids.map((u, i) => {
       const x = users[u] || {};
       const row = el("div", "cursor:pointer", null, () => profile(u)); row.className = "global-rank-row" + (u === me ? " is-me" : "");
-      const who = el("div"), line = el("div", "display:flex;align-items:center;gap:6px"), t = chosen(u); who.className = "global-rank-user";
-      line.append(face(u, 34)); if (t) line.append(badge(t, 34), el("small", "", t.name));
+      const who = el("div"), line = el("div", "display:flex;align-items:center;gap:6px"), mine3 = chosen(u); who.className = "global-rank-user";
+      line.style.flexWrap = "wrap"; line.append(face(u, 34), ...mine3.map(t => badge(t, 34))); if (mine3.length === 1) line.append(el("small", "", mine3[0].name));
       who.append(line, el("b", "", name(u)));
       const n = el("div", "", (x.p?.[pk]?.[key] || 0) + " set"); n.className = "global-rank-total";
       const ranks = typeof monthlyRanks !== "undefined" ? monthlyRanks : [];
