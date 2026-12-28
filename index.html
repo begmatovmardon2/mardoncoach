@@ -672,7 +672,8 @@ video:not([hidden]){display:block}
    if(currentUser&&currentUser!=="__locked__")setTimeout(()=>window.renderSharedExerciseCatalog?.(),500);
  });
  function escExercise(v){return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
- async function readShortExerciseVideo(file,startSeconds=0){
+ window.__trimExerciseVideo=(f)=>readShortExerciseVideo(f,0,3072);
+  async function readShortExerciseVideo(file,startSeconds=0,maxKB=400){
    if(!file)return "";
    if(!file.type.startsWith("video/")){alert("Video faylini tanlang.");return null;}
    const start=Math.max(0,Number(startSeconds)||0),url=URL.createObjectURL(file);
@@ -698,7 +699,7 @@ video:not([hidden]){display:block}
      await new Promise(resolve=>setTimeout(resolve,3300));
      if(recorder.state!="inactive")recorder.stop();
      const blob=await finished;if(drawFrame)cancelAnimationFrame(drawFrame);stream.getTracks().forEach(t=>t.stop());video.pause();
-     if(blob.size>400*1024){alert("Qirqilgan video 400 KB dan katta chiqdi. Pastroq sifatli yoki kichikroq video tanlang.");return null;}
+     if(blob.size>maxKB*1024){alert("Qirqilgan video "+maxKB+" KB dan katta chiqdi. Pastroq sifatli yoki kichikroq video tanlang.");return null;}
      return await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=reject;r.readAsDataURL(blob)});
    }catch(err){alert(err.message||"Videoni qirqib bo‘lmadi.");return null;}finally{URL.revokeObjectURL(url);}
  }
@@ -771,7 +772,7 @@ video:not([hidden]){display:block}
      if(!ex)return;
      const group=ex.group||"gym";
      const category=ex.category||ex.muscleGroup||(group==="front"?"Front Lever":group==="planche"?"Planche":group==="weighted"?"Weighted Push/Pull":"Gym");
-     add(ex.name,category,group==="gym"?"gym":"workout",group,ex.type,ex.videoData);
+     add(ex.name,category,group==="gym"?"gym":"workout",group,ex.type,window.__localVideo?.(ex.name)||ex.videoData);
    });
 
    // Admin-added exercises are included in the main Exercises catalog too.
@@ -1030,10 +1031,13 @@ video:not([hidden]){display:block}
     <label id="newCategoryWrap" hidden>Yangi kategoriya nomi<input id="newCategoryName" type="text" maxlength="30" placeholder="Masalan: Maltese yoki Chest"></label>
     <label id="newCategoryGroupWrap" hidden>Workout yo‘nalishi<select id="newCategoryGroup"><option value="planche">Planche</option><option value="front">Front Lever</option></select></label>
     <label>Mashq turi<select id="customExerciseType"><option value="reps">Reps — record hisoblanadi</option><option value="hold">Hold — record hisoblanmaydi</option></select></label>
+     <label>3 soniyalik video (ixtiyoriy, faqat shu telefonda)<input id="customExerciseVideo" type="file" accept="video/*"></label>
    </div>
    <div class="custom-exercise-actions"><button id="createCustomExercise" type="button">＋ Mashqni qo‘shish</button><select id="deleteExerciseSelect" aria-label="O‘chiriladigan mashqni tanlang"><option value="">O‘chiriladigan mashqni tanlang</option></select><button id="deleteSelectedExercise" class="delete-exercise-btn" type="button">🗑 Mashqni o‘chirish</button></div>
    <div class="custom-exercise-actions"><select id="deleteCategorySelect" aria-label="O‘chiriladigan kategoriyani tanlang"><option value="">O‘chiriladigan kategoriyani tanlang</option></select><button id="deleteSelectedCategory" class="delete-exercise-btn" type="button">🗑 Kategoriyani va ichidagi mashqlarni o‘chirish</button></div>
    <div id="customExerciseList" class="custom-exercise-list"></div>
+    <h3>♻️ O‘chirilgan mashqlarni qaytarish</h3>
+    <div class="custom-exercise-actions"><select id="restorePersonalExercise" aria-label="O‘chirilgan mashqni tanlang"><option value="">O‘chirilgan mashqni tanlang</option></select><button id="restorePersonalExerciseBtn" type="button">♻️ Qaytarish</button></div>
   </div>
   <div class="profile-grid">
    <div class="card profile-form">
@@ -1151,6 +1155,12 @@ window.sumTrackerSetsByPeriod=sumTrackerSetsByPeriod;
 let db=JSON.parse(localStorage.getItem("calisthenicsTrackerV2")||"{}");
 $("date").value=dateISO(new Date());
 const profileKey="calisthenicsAthleteProfile";
+const localVideos={};
+const localVideoDB=new Promise((res,rej)=>{const r=indexedDB.open("wa_local_exercise_videos",1);r.onupgradeneeded=()=>r.result.createObjectStore("videos");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const localVideoKey=name=>(localStorage.getItem("ct_auth_active_user_v1")||"")+"|"+String(name||"").trim().toLowerCase();
+window.__localVideo=name=>localVideos[localVideoKey(name)]||"";
+window.__saveLocalVideo=async(name,data)=>{const d=await localVideoDB,key=localVideoKey(name);await new Promise((res,rej)=>{const t=d.transaction("videos","readwrite"),o=t.objectStore("videos");data?o.put(data,key):o.delete(key);t.oncomplete=res;t.onerror=t.onabort=()=>rej(t.error)});if(data)localVideos[key]=data;else delete localVideos[key]};
+localVideoDB.then(d=>{const r=d.transaction("videos").objectStore("videos").openCursor();r.onsuccess=()=>{const c=r.result;if(c){localVideos[c.key]=c.value;c.continue()}else window.renderSharedExerciseCatalog?.()}}).catch(()=>{});
 const prof=()=>JSON.parse(localStorage.getItem(profileKey)||"{}");
 function syncCustomExercises(){let p=prof();(p.customExercises||[]).forEach((e,i)=>{if(!names[e.group])return;let key=e.name;if(!names[e.group].some(x=>x[0]===key))names[e.group].push([key,e.type||"reps",true,e.category||""]);});
  (p.hiddenExercises||[]).forEach(h=>{if(names[h.group])names[h.group]=names[h.group].filter(x=>x[0]!==h.name)});}
@@ -1626,7 +1636,7 @@ $("deleteSelectedCategory").onclick=()=>{
  }
  localStorage.setItem(profileKey,JSON.stringify(p));refreshRecordFilter();renderCategoryGoals();renderCustomExerciseList();render();
 };
-$("createCustomExercise").onclick=()=>{
+$("createCustomExercise").onclick=async()=>{
  let name=$("customExerciseName").value.trim(),section=$("customExerciseSection").value,choice=$("customExerciseGroup").value,isNew=choice==="__new__";
  let category=isNew?$("newCategoryName").value.trim():choice;
  let group=section==="gym"?"gym":(isNew?$("newCategoryGroup").value:choice==="Planche"?"planche":choice==="Front Lever"?"front":groupForWorkoutCategory(choice));
@@ -1636,6 +1646,13 @@ $("createCustomExercise").onclick=()=>{
  if(names[group].some(x=>x[0].toLowerCase()===name.toLowerCase())){alert("Bu mashq mavjud.");return}
  let p=prof();p.customExercises=p.customExercises||[];
  if(p.customExercises.some(e=>e.group===group&&e.name.toLowerCase()===name.toLowerCase())){alert("Bu mashq mavjud.");return}
+ const videoInput=$("customExerciseVideo"),file=videoInput.files[0],addBtn=$("createCustomExercise");
+ addBtn.disabled=true;
+ try{let data="";if(file){data=await window.__trimExerciseVideo(file);if(!data)return;}await window.__saveLocalVideo(name,data);}
+ catch(err){if(file){alert("Videoni telefonga saqlab bo‘lmadi.");return;}}
+ finally{addBtn.disabled=false;}
+ videoInput.value="";
+ p=prof();p.customExercises=p.customExercises||[];
  p.customExercises.push({name,group,type,category});
  localStorage.setItem(profileKey,JSON.stringify(p));
  names[group].push([name,type,true,category]);
@@ -1981,7 +1998,7 @@ $("saveProfile").onclick=()=>{
          videoWrap.hidden=true;
          const exercise=unique.find(e=>e.name===item.name);
          const sharedVideo=(sharedWorkoutItems||[]).find(e=>!e.deletedAt&&String(e.name||"").trim().toLowerCase()===String(item.name||"").trim().toLowerCase()&&e.videoData)?.videoData||"";
-         const videoData=exercise?.videoData||sharedVideo;
+         const videoData=window.__localVideo?.(item.name)||exercise?.videoData||sharedVideo;
          if(videoData){
            const video=document.createElement("video");
            video.controls=true;video.playsInline=true;video.preload="metadata";video.src=videoData;
@@ -2006,7 +2023,7 @@ $("saveProfile").onclick=()=>{
          planItems.appendChild(row);
        });
      };
-     const showMainExerciseVideoSafe=()=>{const item=unique.find(e=>e.name===select.value);const sharedVideo=(sharedWorkoutItems||[]).find(e=>!e.deletedAt&&String(e.name||"").trim().toLowerCase()===String(select.value||"").trim().toLowerCase()&&e.videoData)?.videoData||"";const src=item?.videoData||sharedVideo;if(src){exerciseVideo.src=src;exerciseVideo.hidden=false;}else{exerciseVideo.pause();exerciseVideo.removeAttribute("src");exerciseVideo.load();exerciseVideo.hidden=true;}};
+     const showMainExerciseVideoSafe=()=>{const item=unique.find(e=>e.name===select.value);const sharedVideo=(sharedWorkoutItems||[]).find(e=>!e.deletedAt&&String(e.name||"").trim().toLowerCase()===String(select.value||"").trim().toLowerCase()&&e.videoData)?.videoData||"";const src=window.__localVideo?.(select.value)||item?.videoData||sharedVideo;if(src){exerciseVideo.src=src;exerciseVideo.hidden=false;}else{exerciseVideo.pause();exerciseVideo.removeAttribute("src");exerciseVideo.load();exerciseVideo.hidden=true;}};
      const chooseExercise=name=>{activeExerciseName=name;select.value=name;showMainExerciseVideoSafe();planExerciseList.querySelectorAll(".workout-plan-exercise").forEach(row=>{const opened=row.dataset.name===name;row.classList.toggle("selected",opened);const video=row.querySelector(".workout-plan-inline-video");if(video){if(opened&&video.getAttribute("src")){video.hidden=false;video.scrollIntoView({block:"nearest",behavior:"smooth"});}else{video.pause();video.hidden=true;}}});};
      const renderPlanExerciseRows=()=>{
        planExerciseList.innerHTML="";
@@ -2030,7 +2047,7 @@ $("saveProfile").onclick=()=>{
          category.textContent=e.category||e.categoryName||e.muscleGroup||(e.group==="front"?"Front Lever":e.group==="gym"?"Gym":"Planche");
 
          const sharedVideo=(sharedWorkoutItems||[]).find(x=>!x.deletedAt&&String(x.name||"").trim().toLowerCase()===String(e.name||"").trim().toLowerCase()&&x.videoData)?.videoData||"";
-         const videoData=e.videoData||sharedVideo;
+         const videoData=window.__localVideo?.(e.name)||e.videoData||sharedVideo;
          const details=document.createElement("div");
          details.className="workout-plan-exercise-card-details";
          details.hidden=true;
@@ -2142,7 +2159,7 @@ value.onchange=()=>{
      planOverlay.addEventListener("click",ev=>{if(ev.target===planOverlay)planOverlay.hidden=true;});
      planOverlay.querySelector("[data-plan-save]").onclick=()=>{persistSelectedPlan();renderExerciseOptions();update();planStatus.textContent="Reja saqlandi. Keyingi safar ham shu yerda turadi.";};
      renderPlan();renderPlanExerciseRows();if(activeExerciseName)chooseExercise(activeExerciseName);
-     const showMainExerciseVideo=()=>{const item=unique.find(e=>e.name===select.value);activeExerciseName=select.value;const sharedVideo=(sharedWorkoutItems||[]).find(e=>!e.deletedAt&&String(e.name||"").trim().toLowerCase()===String(select.value||"").trim().toLowerCase()&&e.videoData)?.videoData||"";const videoData=item?.videoData||sharedVideo;if(videoData){exerciseVideo.src=videoData;exerciseVideo.hidden=false;}else{exerciseVideo.pause();exerciseVideo.removeAttribute("src");exerciseVideo.load();exerciseVideo.hidden=true;}update();};
+     const showMainExerciseVideo=()=>{const item=unique.find(e=>e.name===select.value);activeExerciseName=select.value;const sharedVideo=(sharedWorkoutItems||[]).find(e=>!e.deletedAt&&String(e.name||"").trim().toLowerCase()===String(select.value||"").trim().toLowerCase()&&e.videoData)?.videoData||"";const videoData=window.__localVideo?.(select.value)||item?.videoData||sharedVideo;if(videoData){exerciseVideo.src=videoData;exerciseVideo.hidden=false;}else{exerciseVideo.pause();exerciseVideo.removeAttribute("src");exerciseVideo.load();exerciseVideo.hidden=true;}update();};
      select.addEventListener("change",showMainExerciseVideo);
      plus.addEventListener("click",()=>{const name=activeExerciseName||select.value;if(!name)return;current().sets[group][name]=(current().sets[group][name]||0)+1;current().status="none";save();update()});
      minus.addEventListener("click",()=>{const name=activeExerciseName||select.value;if(!name)return;const v=current().sets[group][name]||0;if(v>0){current().sets[group][name]=v-1;if(!current().sets[group][name])delete current().sets[group][name];current().status="none";save();update()}});
