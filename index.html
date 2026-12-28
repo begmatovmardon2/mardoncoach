@@ -2570,7 +2570,7 @@ FREE|BEPUL|FREE|БЕСПЛАТНО
  window.setTrackerLanguage=function(v){if(!['uz','en','ru'].includes(v))return;current=v;try{localStorage.setItem(STORE,v)}catch(e){}document.documentElement.lang=v;if(typeof window.render==='function')window.render();if(typeof window.calendar==='function'&&document.getElementById('month').value)window.calendar();translate();};
  function init(){try{const v=localStorage.getItem(STORE);if(['uz','en','ru'].includes(v))current=v}catch(e){}
   ['loginLanguage','appLanguage'].forEach(id=>{const e=document.getElementById(id);if(e)e.addEventListener('change',()=>window.setTrackerLanguage(e.value));});
-  translate();new MutationObserver(translate).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label','title','alt']});
+  translate();let queued=false;new MutationObserver(()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;translate();});}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label','title','alt']});
   const A=window.alert,C=window.confirm,Q=window.prompt;const many=m=>String(m).split('\n').map(trText).join('\n');
   window.alert=m=>A.call(window,many(m));window.confirm=m=>C.call(window,many(m));window.prompt=(m,d)=>Q.call(window,many(m),d);
   const F=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(t,...r){return F.call(this,trText(t),...r)};
@@ -2814,7 +2814,7 @@ FREE|BEPUL|FREE|БЕСПЛАТНО
 
   window.__firestoreDeleteUser = async username => {
     await deleteDoc(doc(fsDb, "ct_users", username));
-    await deleteDoc(doc(fsDb, "ct_data", username));
+    await deleteDoc(doc(fsDb, "ct_data", username)); await deleteDoc(doc(fsDb, "ct_public", username));
     for (let i = localStorage.length - 1; i >= 0; i--) {
       const key = localStorage.key(i);
       if (key && key.startsWith("ct_user_" + username + "__")) rawRemove.call(localStorage, key);
@@ -2851,7 +2851,10 @@ FREE|BEPUL|FREE|БЕСПЛАТНО
     ).catch(e => console.error("Firebase saqlash xatosi:", e));
   };
 
-  const listenData = () => onSnapshot(collection(fsDb, "ct_data"), snap => {
+  const watchData = (next, err) => auth.currentUser?.email === ADMIN_EMAIL
+    ? onSnapshot(collection(fsDb, "ct_data"), next, err)
+    : onSnapshot(doc(fsDb, "ct_data", auth.currentUser.email.split("@")[0]), d => next({ forEach: f => { if (d.exists()) f(d); } }), err);
+  const listenData = () => watchData(snap => {
     const active = rawGet.call(localStorage, ACTIVE_KEY);
     const usersMap = {};
     const nextCache = [];
@@ -2891,6 +2894,7 @@ FREE|BEPUL|FREE|БЕСПЛАТНО
     if (!user) { exercises = []; ready = new Promise(r => loaded = r); return; }
     let run = Promise.resolve(), off = false;
     stops = [listenData(), () => { off = true; }, onSnapshot(indexRef(), snap => {
+      loaded();
       run = run.then(async () => {
         const list = await loadExercises(snap.data() || {});
         if (off) return;
@@ -2931,15 +2935,19 @@ FREE|BEPUL|FREE|БЕСПЛАТНО
       return all.docs.map(d => d.data());
     }
     const items = index.items || {}, out = [];
-    for (const id of Object.keys(items).sort()) {
-      const saved = await cacheGet(id);
-      if (saved && saved.stamp === items[id]) { out.push(saved.data); continue; }
-      try {
-        const d = await getDoc(doc(fsDb, "ct_exercises", id));
-        if (!d.exists()) continue;
-        out.push(d.data());
-        await cachePut(id, { stamp: items[id], data: d.data() });
-      } catch (e) { console.error(e); if (saved) out.push(saved.data); }
+    const ids = Object.keys(items).sort();
+    for (let i = 0; i < ids.length; i += 8) {
+      const part = await Promise.all(ids.slice(i, i + 8).map(async id => {
+        const saved = await cacheGet(id);
+        if (saved && saved.stamp === items[id]) return saved.data;
+        try {
+          const d = await getDoc(doc(fsDb, "ct_exercises", id));
+          if (!d.exists()) return null;
+          await cachePut(id, { stamp: items[id], data: d.data() });
+          return d.data();
+        } catch (e) { console.error(e); return saved?.data; }
+      }));
+      out.push(...part.filter(Boolean));
     }
     return out;
   }
@@ -3063,7 +3071,8 @@ button.secondary,
     x.textContent=t[4];
   }
   draw();
-  new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+  var lang=document.documentElement.lang;
+  new MutationObserver(function(){if(lang!==document.documentElement.lang){lang=document.documentElement.lang;draw();}}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
   b.append(p,x);
   document.body.appendChild(b);
 })();
@@ -3071,7 +3080,7 @@ button.secondary,
 <script type="module">
 import { getApps } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
-import { getFirestore, collection, doc, onSnapshot, setDoc, deleteDoc, addDoc, query, orderBy, limitToLast, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+import { getFirestore, collection, doc, onSnapshot, setDoc, deleteDoc, addDoc, getDoc, getDocs, where, startAt, endAt, limit, query, orderBy, limitToLast, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 const wait = () => new Promise(r => { const t = setInterval(() => { if (getApps().length) { clearInterval(t); r(getApps()[0]); } }, 200); });
 const app = await wait(), auth = getAuth(app), db = getFirestore(app);
 const T = (uz, ru, en) => ({ ru, en }[(document.documentElement.lang || "uz").slice(0, 2)] || uz);
@@ -3085,13 +3094,14 @@ const TITLES = [...list("all", ["Starter","Fighter","Athlete","Pro Athlete","Bea
   ...list("gym", five("Gym"), N), ...list("planche", five("Planche"), N), ...list("front", five("Front"), N),
   ...list("static", ["Static Athlete","Static Pro","Static Master","Static Legend"], N.slice(1))];
 const SCOPE = { all:["all","all"], gym:["gym","all"], planche:["workout","planche"], front:["workout","front"] };
+const KEY = { all:"all_all", gym:"gym_all", planche:"workout_planche", front:"workout_front" };
 function totals(u) {
-  const d = users[u] || {}, out = {};
-  for (const k in SCOPE) out[k] = Number(window.sumTrackerSetsByPeriod?.(d.tracker || {}, "all", new Date(), ...SCOPE[k], d.profile || {})) || 0;
+  const p = users[u]?.p?.all || {}, out = {};
+  for (const k in KEY) out[k] = p[KEY[k]] || 0;
   out.static = Math.min(out.planche, out.front);
   return out;
 }
-const chosen = u => { const t = TITLES.find(x => x.id === social[u]?.title); return t && totals(u)[t.key] >= t.need ? t : null; };
+const chosen = u => { const t = TITLES.find(x => x.id === users[u]?.title); return t && totals(u)[t.key] >= t.need ? t : null; };
 function badge(t, size) {
   const [c, p] = COL[t.need], H = "M0,-28L24,-14V14L0,28L-24,14V-14Z";
   let g = "";
@@ -3103,9 +3113,9 @@ function badge(t, size) {
 const el = (tag, css, text, click) => { const e = document.createElement(tag); if (css) e.style.cssText = css; if (text != null) e.textContent = text; if (click) e.onclick = click; return e; };
 const BTN = "border:0;border-radius:12px;padding:11px 14px;margin:4px;background:#2563eb;color:#fff;font-weight:700";
 const INPUT = "width:100%;box-sizing:border-box;padding:11px;border-radius:12px;border:1px solid #475569;background:#111827;color:#fff";
-const name = u => users[u]?.profile?.nickname || users[u]?.profile?.name || u;
+const name = u => users[u]?.name || u;
 function face(u, size) {
-  const a = users[u]?.profile?.avatar, css = `width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;flex:none;`;
+  const a = users[u]?.thumb, css = `width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;flex:none;`;
   if (String(a || "").startsWith("data:image/")) { const i = el("img", css); i.src = a; return i; }
   return el("span", css + "display:inline-grid;place-items:center;background:#334155;color:#fff;font-weight:700", name(u)[0].toUpperCase());
 }
@@ -3127,32 +3137,38 @@ function people(box, title, ids, open) {
   box.append(el("h4", "", title));
   ids.forEach(u => { const r = el("div", "display:flex;gap:10px;align-items:center;padding:8px;cursor:pointer", null, () => open(u)); r.append(face(u, 36), el("b", "", name(u))); box.append(r); });
 }
-function profile(u) {
+async function profile(u) {
+  await load([u], true);
   if (!users[u]) return;
-  const box = sheet(), p = users[u].profile || {}, t = chosen(u), sum = totals(u);
+  const [fr, fg] = await Promise.all(["to", "from"].map(k => getDocs(query(collection(db, "ct_follows"), where(k, "==", u), limit(200)))));
+  follows = [...fr.docs, ...fg.docs].map(d => d.data());
+  if (me && u !== me) { const d = await getDoc(doc(db, "ct_follows", me + "~" + u)); if (d.exists() && !follow(me, u)) follows.push(d.data()); }
+  const mine = follows.filter(f => f.from === u || f.to === u).map(f => f.from === u ? f.to : f.from);
+  await load(mine.slice(0, 60));
+  const box = sheet(), p = users[u], t = chosen(u), sum = totals(u);
   if (u !== me) current = u;
   box.append(face(u, 96), el("h2", "margin:8px 0", name(u)));
   if (t) box.append(badge(t, 76), el("div", "font-weight:800;color:" + COL[t.need][0], t.name));
-  const followers = follows.filter(f => f.to === u && users[f.from]).map(f => f.from);
-  const following = follows.filter(f => f.from === u && users[f.to]).map(f => f.to);
+  const followers = follows.filter(f => f.to === u).map(f => f.from);
+  const following = follows.filter(f => f.from === u).map(f => f.to);
   box.append(el("p", "", `${T("Bo‘y","Рост","Height")}: ${p.height || "—"} · ${T("Vazn","Вес","Weight")}: ${p.weight || "—"} · Set: ${sum.all}`),
     el("p", "color:#94a3b8", `${T("Obunachilar","Подписчики","Followers")}: ${followers.length} · ${T("Obunalar","Подписки","Following")}: ${following.length}`));
   if (u !== me) {
-    box.append(el("p", "white-space:pre-wrap", social[u]?.bio || ""));
+    box.append(el("p", "white-space:pre-wrap", users[u].bio || ""));
     if (!me) return;
     const ref = doc(db, "ct_follows", me + "~" + u), on = follow(me, u);
     box.append(el("button", BTN, on ? T("Obunani bekor qilish","Отписаться","Unfollow") : T("Obuna bo‘lish","Подписаться","Follow"),
-      () => (on ? deleteDoc(ref) : setDoc(ref, { from: me, to: u })).catch(fail)));
+      () => (on ? deleteDoc(ref) : setDoc(ref, { from: me, to: u })).then(() => profile(u)).catch(fail)));
     if (mutual(u)) box.append(el("button", BTN, T("Xabar yozish","Написать","Message"), () => chat(u)));
     else box.append(el("p", "color:#94a3b8", T("Yozishish uchun ikkalangiz obuna bo‘lishingiz kerak.","Для переписки нужна взаимная подписка.","Messaging needs a mutual follow.")));
     return;
   }
-  const bio = el("textarea", INPUT); bio.maxLength = 300; bio.value = social[me]?.bio || "";
+  const bio = el("textarea", INPUT); bio.maxLength = 300; bio.value = users[me].bio || "";
   bio.placeholder = T("O‘zingiz haqingizda yozing","Расскажите о себе","About you");
-  const save = data => setDoc(doc(db, "ct_social", me), data, { merge: true }).catch(fail);
+  const save = data => setDoc(doc(db, "ct_public", me), data, { merge: true }).then(() => Object.assign(users[me], data)).catch(fail);
   box.append(bio, el("button", BTN, T("Tavsifni saqlash","Сохранить описание","Save bio"), () => save({ bio: bio.value.trim() })));
-  people(box, T("Do‘stlar (yozishish)","Друзья (чат)","Friends (chat)"), followers.filter(mutual), chat);
-  people(box, T("Sizga obuna bo‘lganlar","Ваши подписчики","Your followers"), followers.filter(x => !mutual(x)), profile);
+  people(box, T("Do‘stlar (yozishish)","Друзья (чат)","Friends (chat)"), followers.filter(x => users[x] && mutual(x)), chat);
+  people(box, T("Sizga obuna bo‘lganlar","Ваши подписчики","Your followers"), followers.filter(x => users[x] && !mutual(x)), profile);
   box.append(el("h4", "", T("Titulni tanlang","Выберите титул","Choose a title")));
   const grid = el("div", "display:grid;grid-template-columns:repeat(3,1fr);gap:8px");
   TITLES.forEach(x => {
@@ -3177,37 +3193,174 @@ function chat(u) {
     msgs.scrollTop = msgs.scrollHeight;
   }, fail);
 }
-function decorate() {
-  document.querySelectorAll("#globalRankList .global-rank-row[data-u]").forEach(row => {
-    const u = row.dataset.u, box = row.querySelector(".global-rank-user");
-    if (!users[u] || !box || box.querySelector(".wa-extra")) return;
-    const x = el("div", "display:flex;align-items:center;gap:6px"); x.className = "wa-extra";
-    const t = chosen(u); x.append(face(u, 34));
-    if (t) x.append(badge(t, 34), el("small", "", t.name));
-    box.prepend(x); row.style.cursor = "pointer";
-  });
+async function load(ids, fresh) {
+  await Promise.all(ids.filter(u => fresh || !users[u]).map(async u => { const d = await getDoc(doc(db, "ct_public", u)); if (d.exists()) users[u] = d.data(); }));
 }
-const redraw = () => { window.__renderCloudLeaderboard?.(); decorate(); };
-document.addEventListener("click", e => { const r = e.target.closest?.("#globalRankList .global-rank-row[data-u]"); if (r) profile(r.dataset.u); });
-new MutationObserver(decorate).observe(document.body, { childList: true, subtree: true });
+const day = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+function periodKey(p) {
+  const d = new Date();
+  if (p === "year") return "y" + d.getFullYear();
+  if (p === "month") return "m" + day(d).slice(0, 7);
+  if (p === "week") { d.setDate(d.getDate() - (d.getDay() + 6) % 7); return "w" + day(d); }
+  return "all";
+}
+const COMBOS = ["all_all","workout_all","workout_planche","workout_front","workout_weighted","workout_weighted_dips","workout_weighted_pull_ups","gym_all"];
+let period = "all", ticket = 0, seen = {};
+async function rank() {
+  const old = document.getElementById("globalRankList"); if (!old || !auth.currentUser) return;
+  let box = document.getElementById("waRankList");
+  if (!box) {
+    old.style.display = "none"; box = el("div"); box.id = "waRankList"; box.className = "global-rank-list";
+    old.after(box);
+  }
+  const key = rankKey();
+  champions(box);
+  const pk = periodKey(period), mine = ++ticket;
+  try {
+    const snap = await getDocs(query(collection(db, "ct_public"), orderBy(`p.${pk}.${key}`, "desc"), limit(50)));
+    if (mine !== ticket) return;
+    box.replaceChildren(...snap.docs.map((d, i) => {
+      const u = d.id, x = d.data(); users[u] = x;
+      const row = el("div", "cursor:pointer", null, () => profile(u)); row.className = "global-rank-row" + (u === me ? " is-me" : "");
+      const who = el("div"), line = el("div", "display:flex;align-items:center;gap:6px"), t = chosen(u); who.className = "global-rank-user";
+      line.append(face(u, 34)); if (t) line.append(badge(t, 34), el("small", "", t.name));
+      who.append(line, el("b", "", name(u)));
+      const n = el("div", "", (x.p?.[pk]?.[key] || 0) + " set"); n.className = "global-rank-total";
+      const pos = el("div", "", ["🥇","🥈","🥉"][i] || i + 1); pos.className = "global-rank-position";
+      row.append(pos, who, n); return row;
+    }));
+  } catch (e) { console.error(e); box.textContent = T("Reyting yuklanmadi.", "Рейтинг не загрузился.", "Could not load ranking."); }
+}
+function rankKey() {
+  const f = window.currentRankFilter?.() || { scope: "all", detail: "all" };
+  const key = f.scope + "_" + (f.scope === "all" ? "all" : f.detail);
+  return COMBOS.includes(key) ? key : f.scope + "_all";
+}
+let champType = "month", champKey = "", champTicket = 0;
+async function champions(after) {
+  let box = document.getElementById("waChamps");
+  if (!box) { box = el("div", "margin-top:18px"); box.id = "waChamps"; after.after(box); }
+  const now = new Date(), options = [];
+  if (champType === "month") for (let i = 0; i < 12; i++) { const k = day(new Date(now.getFullYear(), now.getMonth() - i, 1)).slice(0, 7); options.push(["m" + k, k]); }
+  else for (let y = now.getFullYear(); y >= 2026; y--) options.push(["y" + y, String(y)]);
+  if (!options.some(o => o[0] === champKey)) champKey = (options[1] || options[0])[0];
+  const mine = ++champTicket, key = rankKey();
+  const tab = (type, text) => el("button", BTN + (champType === type ? "" : ";background:#334155"), text, () => { champType = type; champKey = ""; champions(after); });
+  const select = el("select", INPUT), out = el("div", "margin-top:8px");
+  options.forEach(([v, t], i) => { const o = el("option", "", i ? t : t + " · " + T("davom etmoqda", "идёт", "in progress")); o.value = v; select.append(o); });
+  select.value = champKey; select.onchange = e => { e.stopPropagation(); champKey = select.value; champions(after); };
+  box.replaceChildren(el("h3", "", "🏆 " + T("Chempionlar", "Чемпионы", "Champions")), tab("month", T("Oylar", "Месяцы", "Months")), tab("year", T("Yillar", "Годы", "Years")), select, out);
+  try {
+    const s = await getDocs(query(collection(db, "ct_public"), orderBy(`p.${champKey}.${key}`, "desc"), limit(3)));
+    if (mine !== champTicket) return;
+    const win = s.docs.filter(d => d.data().p?.[champKey]?.[key] > 0);
+    if (!win.length) out.textContent = T("Hozircha chempion yo‘q.", "Пока нет чемпионов.", "No champions yet.");
+    win.forEach((d, i) => {
+      const u = d.id; users[u] = d.data();
+      const row = el("div", "cursor:pointer;margin:6px 0", null, () => profile(u)); row.className = "global-rank-row";
+      const pos = el("div", "", ["🥇","🥈","🥉"][i]); pos.className = "global-rank-position";
+      const who = el("div", "display:flex;align-items:center;gap:8px"); who.className = "global-rank-user"; who.append(face(u, 34), el("b", "", name(u)));
+      const n = el("div", "", users[u].p[champKey][key] + " set"); n.className = "global-rank-total";
+      row.append(pos, who, n); out.append(row);
+    });
+  } catch (e) { console.error(e); out.textContent = T("Yuklanmadi.", "Не загрузилось.", "Could not load."); }
+}
+function friends() {
+  const box = sheet(), input = el("input", INPUT), out = el("div", "text-align:left;min-height:40vh");
+  input.placeholder = T("Niknameni yozing", "Введите никнейм", "Type a nickname");
+  let timer;
+  input.oninput = () => { clearTimeout(timer); timer = setTimeout(async () => {
+    const q = input.value.trim().toLowerCase(); out.replaceChildren(); if (!q) return;
+    try {
+      const s = await getDocs(query(collection(db, "ct_public"), orderBy("nameLower"), startAt(q), endAt(q + "\uf8ff"), limit(20)));
+      if (input.value.trim().toLowerCase() !== q) return;
+      out.replaceChildren();
+      s.docs.forEach(d => users[d.id] = d.data());
+      if (s.empty) out.textContent = T("Topilmadi", "Не найдено", "Not found"); else people(out, "", s.docs.map(d => d.id), profile);
+    } catch (e) { fail(e); }
+  }, 400); };
+  box.append(el("h3", "", T("Do‘st qidirish", "Поиск друзей", "Find friends")), input, out);
+}
+const small = src => new Promise(res => {
+  if (!String(src || "").startsWith("data:image/")) return res("");
+  const i = new Image(); i.onload = () => { const c = document.createElement("canvas"); c.width = c.height = 96; const m = Math.min(i.width, i.height); c.getContext("2d").drawImage(i, (i.width - m) / 2, (i.height - m) / 2, m, m, 0, 0, 96, 96); res(c.toDataURL("image/jpeg", 0.7)); };
+  i.onerror = () => res(""); i.src = src;
+});
+async function publish(u, raw) {
+  const tracker = json(raw.tracker), pr = json(raw.profile), p = {};
+  for (const per of ["all", "year", "month", "week"]) {
+    const o = p[periodKey(per)] = {};
+    for (const k of COMBOS) { const i = k.indexOf("_"); o[k] = Number(window.sumTrackerSetsByPeriod?.(tracker, per, new Date(), k.slice(0, i), k.slice(i + 1), pr)) || 0; }
+  }
+  const now = new Date(), past = [];
+  for (let i = 1; i < 12; i++) past.push(["month", new Date(now.getFullYear(), now.getMonth() - i, 1)]);
+  for (let y = now.getFullYear() - 1; y >= now.getFullYear() - 4; y--) past.push(["year", new Date(y, 0, 1)]);
+  for (const [per, date] of past) {
+    const o = {};
+    for (const k of COMBOS) { const i = k.indexOf("_"), v = Number(window.sumTrackerSetsByPeriod?.(tracker, per, date, k.slice(0, i), k.slice(i + 1), pr)) || 0; if (v) o[k] = v; }
+    if (Object.keys(o).length) p[per === "year" ? "y" + date.getFullYear() : "m" + day(date).slice(0, 7)] = o;
+  }
+  const n = String(pr.nickname || pr.name || u);
+  const card = { name: n, nameLower: n.toLowerCase(), thumb: await small(pr.avatar), height: pr.height || "", weight: pr.weight || "", p };
+  const sig = JSON.stringify(card); if (seen[u] === sig) return; seen[u] = sig;
+  await setDoc(doc(db, "ct_public", u), card, { mergeFields: Object.keys(card) });
+  users[u] = { ...users[u], ...card };
+}
+document.addEventListener("click", e => { const b = e.target.closest?.("[data-rank-period]"); if (b) { period = b.dataset.rankPeriod; rank(); } });
+document.addEventListener("change", e => { if (/^rank/i.test(e.target.id || "")) setTimeout(rank); });
+document.addEventListener("click", e => { if (/reyting|рейтинг|rank/i.test(e.target.closest?.("button,a,nav > *")?.textContent || "")) setTimeout(rank, 100); });
+const find = el("button", BTN + ";width:100%;margin:0 0 10px", "🔍 Friends", () => friends());
+document.getElementById("globalRankList")?.before(find);
 const saveBtn = document.getElementById("saveProfile");
 if (saveBtn) {
   const open = el("button", BTN + ";width:100%;margin:10px 0 0", "🏅 Titul · Bio · Chat", () => me && profile(me));
   saveBtn.after(open);
   const note = open.nextElementSibling;
   const setNote = () => { if (note) note.textContent = T("Rasm, bo‘y va vazn boshqa foydalanuvchilarga ko‘rinadi.","Фото, рост и вес видны другим пользователям.","Your photo, height and weight are visible to other users."); };
-  setNote(); new MutationObserver(setNote).observe(document.documentElement, { attributeFilter: ["lang"] });
+  setNote(); let lang = document.documentElement.lang; new MutationObserver(() => { if (lang !== document.documentElement.lang) { lang = document.documentElement.lang; setNote(); } }).observe(document.documentElement, { attributeFilter: ["lang"] });
 }
 const json = s => { try { return JSON.parse(s) || {}; } catch (e) { return {}; } };
 onAuthStateChanged(auth, user => {
-  stops.forEach(f => f()); stops = []; close(); users = {}; social = {}; follows = [];
+  stops.forEach(f => f()); stops = []; close(); users = {}; follows = []; seen = {};
   me = user?.email?.endsWith("@ct-users.app") ? user.email.split("@")[0] : null;
   if (!user) return;
-  const all = (c, fn) => stops.push(onSnapshot(collection(db, c), s => { fn(s.docs); redraw(); }, e => console.error(e)));
-  all("ct_data", ds => users = Object.fromEntries(ds.map(d => [d.id, { tracker: json(d.data().tracker), profile: json(d.data().profile) }])));
-  all("ct_social", ds => social = Object.fromEntries(ds.map(d => [d.id, d.data()])));
-  all("ct_follows", ds => { follows = ds.map(d => d.data()); if (current) profile(current); });
+  const fail2 = e => console.error(e);
+  if (me) stops.push(onSnapshot(doc(db, "ct_data", me), d => { if (d.exists()) publish(me, d.data()).then(rank).catch(fail2); }, fail2));
+  else getDocs(collection(db, "ct_data")).then(async s => { for (const d of s.docs) await publish(d.id, d.data()).catch(fail2); rank(); }).catch(fail2);
+  setTimeout(rank, 1500);
 });
+</script>
+<script>
+(function(){
+  var users=document.getElementById("adminUsers"); if(!users)return;
+  var box=users.parentElement, kids=[].slice.call(box.children);
+  var start=kids.findIndex(function(e){return e.tagName==="H2"})+1;
+  var bar=document.createElement("div"); bar.style.cssText="display:flex;gap:6px;margin:10px 0;clear:both";
+  var panes=[0,1,2].map(function(){return document.createElement("div")}), p=0;
+  kids.slice(start).forEach(function(e){
+    if(e.tagName==="HR"){p=Math.min(p+1,2);e.remove();return;}
+    panes[p].appendChild(e);
+  });
+  var tabs=["👥 Foydalanuvchilar","🏋️ Mashqlar","💰 Premium"].map(function(text,n){
+    var b=document.createElement("button"); b.type="button"; b.textContent=text;
+    b.style.cssText="flex:1;padding:10px 4px;font-size:13px";
+    b.onclick=function(){show(n)}; bar.appendChild(b); return b;
+  });
+  function show(n){panes.forEach(function(x,i){x.hidden=i!==n;tabs[i].style.background=i===n?"#2563eb":"#34465e"})}
+  box.appendChild(bar); panes.forEach(function(x){box.appendChild(x)});
+  var search=document.createElement("input"); search.type="search"; search.placeholder="🔍 Username bo‘yicha qidirish";
+  users.before(search);
+  function filter(){
+    var q=search.value.trim().toLowerCase();
+    users.querySelectorAll(".admin-user").forEach(function(row){
+      var name=row.querySelector("b");
+      row.style.display=!q||(name&&name.textContent.toLowerCase().indexOf(q)>-1)?"flex":"none";
+    });
+  }
+  search.oninput=filter;
+  new MutationObserver(filter).observe(users,{childList:true});
+  show(0);
+})();
 </script>
 </body>
 </html>
