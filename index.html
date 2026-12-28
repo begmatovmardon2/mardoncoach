@@ -3227,20 +3227,18 @@ function rankKey() {
   const key = f.scope + "_" + (f.scope === "all" ? "all" : f.detail);
   return COMBOS.includes(key) ? key : f.scope + "_all";
 }
-let champType = "month", champKey = "", champTicket = 0;
+let champKey = "", champTicket = 0;
 async function champions(after) {
   let box = document.getElementById("waChamps");
   if (!box) { box = el("div", "margin-top:18px"); box.id = "waChamps"; after.after(box); }
   const now = new Date(), options = [];
-  if (champType === "month") for (let i = 0; i < 12; i++) { const k = day(new Date(now.getFullYear(), now.getMonth() - i, 1)).slice(0, 7); options.push(["m" + k, k]); }
-  else for (let y = now.getFullYear(); y >= 2026; y--) options.push(["y" + y, String(y)]);
-  if (!options.some(o => o[0] === champKey)) champKey = (options[1] || options[0])[0];
+  for (let y = now.getFullYear(); y >= 2026; y--) options.push(["y" + y, String(y)]);
+  if (!options.some(o => o[0] === champKey)) champKey = options[0][0];
   const mine = ++champTicket, key = rankKey();
-  const tab = (type, text) => el("button", BTN + (champType === type ? "" : ";background:#334155"), text, () => { champType = type; champKey = ""; champions(after); });
   const select = el("select", INPUT), out = el("div", "margin-top:8px");
   options.forEach(([v, t], i) => { const o = el("option", "", i ? t : t + " · " + T("davom etmoqda", "идёт", "in progress")); o.value = v; select.append(o); });
   select.value = champKey; select.onchange = e => { e.stopPropagation(); champKey = select.value; champions(after); };
-  box.replaceChildren(el("h3", "", "🏆 " + T("Chempionlar", "Чемпионы", "Champions")), tab("month", T("Oylar", "Месяцы", "Months")), tab("year", T("Yillar", "Годы", "Years")), select, out);
+  box.replaceChildren(el("h3", "", "🏆 " + T("Chempionlar", "Чемпионы", "Champions")), select, out);
   try {
     const s = await getDocs(query(collection(db, "ct_public"), orderBy(`p.${champKey}.${key}`, "desc"), limit(3)));
     if (mine !== champTicket) return;
