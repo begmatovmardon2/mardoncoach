@@ -1001,10 +1001,10 @@ video:not([hidden]){display:block}
  <section id="profilePage" class="profile-page" hidden>
   <div class="profile-heading"><div><span class="eyebrow">ATHLETE PROFILE</span><h2>Sportchi profili</h2><p class="muted">Ma’lumotlaringni kiriting — ilova Firebase bulutida saqlaydi.</p></div><div class="avatar-wrap"><div class="avatar" id="avatar">A</div><label class="upload-chip" for="avatarFile">Rasm qo‘shish</label><input id="avatarFile" type="file" accept="image/*" hidden></div></div>
   <div class="card rank-card" id="rankCard">
-   <div class="rank-top"><div><span class="eyebrow">ALL-TIME RANK</span><h3 id="rankName">Bronze</h3><p class="muted" id="rankMonth">All time</p></div><div class="rank-emblem" id="rankEmblem">B</div></div>
+   <div class="rank-top"><div><span class="eyebrow">OYLIK DARAJA</span><h3 id="rankName">Bronze</h3><p class="muted" id="rankMonth">All time</p></div><div class="rank-emblem" id="rankEmblem">B</div></div>
    <div class="rank-progress"><div id="rankProgressFill"></div></div>
    <div class="rank-stats"><b id="rankSetCount">0 sets</b><span id="rankSetGoal">0 / 0 sets</span></div>
-   <p class="muted rank-note">All recorded sets count. Rank updates automatically from this month’s training.</p>
+   <p class="muted rank-note">Faqat shu oydagi setlar hisoblanadi. Har oy boshidan boshlanadi.</p>
   </div>
   <div class="card global-rank-card" id="globalRankCard">
    <div class="rank-scope-controls" style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px">
@@ -1440,7 +1440,7 @@ const monthlyRanks=[
 ];
 function renderMonthlyRank(){
  const now=new Date();
- const total=sumTrackerSetsByPeriod(db,"all",now);
+ const total=sumTrackerSetsByPeriod(JSON.parse(localStorage.getItem("calisthenicsTrackerV2")||"{}"),"month",now);
  let index=0;
  monthlyRanks.forEach((r,i)=>{if(total>=r.min)index=i;});
  const rank=monthlyRanks[index].name;
@@ -1465,7 +1465,10 @@ function renderMonthlyRank(){
  card.style.setProperty("--rank-bg1",look.bg1);card.style.setProperty("--rank-bg2",look.bg2);card.style.setProperty("--rank-glow",look.glow);
  card.dataset.rank=rank.toLowerCase();
  $("rankName").textContent=rank;
- $("rankMonth").textContent=document.documentElement.lang==="ru"?"За всё время":document.documentElement.lang==="en"?"All time":"Barcha vaqt";
+ const lang=["ru","en"].includes(document.documentElement.lang)?document.documentElement.lang:"uz";
+ const words={uz:["OYLIK DARAJA","Faqat shu oydagi setlar hisoblanadi. Har oy boshidan boshlanadi."],ru:["РАНГ ЗА МЕСЯЦ","Считаются только подходы этого месяца. Каждый месяц начинается заново."],en:["MONTHLY RANK","Only this month’s sets count. It restarts every month."]}[lang];
+ $("rankMonth").textContent=lang==="uz"?["Yanvar","Fevral","Mart","Aprel","May","Iyun","Iyul","Avgust","Sentabr","Oktabr","Noyabr","Dekabr"][now.getMonth()]+" "+now.getFullYear():now.toLocaleDateString(lang==="ru"?"ru-RU":"en-US",{month:"long",year:"numeric"});
+ card.querySelector(".eyebrow").textContent=words[0];card.querySelector(".rank-note").textContent=words[1];
  $("rankEmblem").textContent=look.emoji;
  $("rankSetCount").textContent=total+" sets";
  $("rankSetGoal").textContent=index===10?"1500 / 1500 sets":total+" / "+next+" sets";
@@ -3260,7 +3263,7 @@ async function rank() {
       who.append(line, el("b", "", name(u)));
       const n = el("div", "", (x.p?.[pk]?.[key] || 0) + " set"); n.className = "global-rank-total";
       const ranks = typeof monthlyRanks !== "undefined" ? monthlyRanks : [];
-      const level = [...ranks].reverse().find(r => (x.p?.[pk]?.[key] || 0) >= r.min)?.name;
+      const level = [...ranks].reverse().find(r => (x.p?.[periodKey("month")]?.all_all || 0) >= r.min)?.name;
       const LC = { Bronze:"#8a4b22", Silver:"#526579", Gold:"#946200", Platinum:"#087e83", Diamond:"#1766b3", Pro:"#6841b5", Elite:"#b43c20", Conqueror:"#8a641f", Monster:"#26733b", Legend:"#a12c66", GOAT:"#9b5a00" };
       if (level) { const tag = el("span", `margin-left:6px;background:#fff;color:${LC[level] || "#334155"}`, level); tag.className = "global-rank-level"; n.append(tag); }
       const pos = el("div", "", ["🥇","🥈","🥉"][i] || i + 1); pos.className = "global-rank-position";
