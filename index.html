@@ -357,6 +357,30 @@ video{width:100%!important;height:auto!important;min-height:0!important;max-widt
 video:not([hidden]){display:block}
 </style>
 <link rel="manifest" href="manifest.json">
+<script>
+(function(){
+  var ask=null, bar=null;
+  function hide(){ if(bar){ bar.remove(); bar=null; } }
+  window.addEventListener("beforeinstallprompt",function(e){
+    e.preventDefault(); ask=e; hide();
+    var T={uz:["Ilovani o‘rnatish","O‘rnatish","Yopish"],ru:["Установить приложение","Установить","Закрыть"],en:["Install the app","Install","Close"]};
+    var t=T[document.documentElement.lang]||T.uz;
+    bar=document.createElement("div");
+    bar.style.cssText="position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:2147483600;display:flex;align-items:center;gap:10px;padding:12px;border-radius:16px;background:#0f172a;color:#fff;border:1px solid #475569;box-shadow:0 8px 30px #0008;font:600 14px system-ui,sans-serif";
+    var icon=document.createElement("img"); icon.src="icon-192.png"; icon.alt=""; icon.style.cssText="width:40px;height:40px;border-radius:10px";
+    var text=document.createElement("span"); text.textContent=t[0]; text.style.flex="1";
+    var yes=document.createElement("button"); yes.type="button"; yes.textContent=t[1];
+    yes.style.cssText="border:0;border-radius:10px;padding:10px 14px;background:#2563eb;color:#fff;font-weight:700";
+    yes.onclick=function(){ var p=ask; ask=null; hide(); if(p) p.prompt(); };
+    var no=document.createElement("button"); no.type="button"; no.textContent="✕"; no.setAttribute("aria-label",t[2]);
+    no.style.cssText="border:0;background:transparent;color:#94a3b8;font-size:18px;padding:8px"; no.onclick=hide;
+    bar.append(icon,text,yes,no);
+    if(document.body) document.body.appendChild(bar); else document.addEventListener("DOMContentLoaded",function(){ if(bar) document.body.appendChild(bar); });
+  });
+  window.addEventListener("appinstalled",hide);
+})();
+</script>
+
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#000000">
