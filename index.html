@@ -3140,35 +3140,19 @@ function people(box, title, ids, open) {
 async function profile(u) {
   await load([u], true);
   if (!users[u]) return;
-  follows = [];
-  try {
-  const [fr, fg] = await Promise.all(["to", "from"].map(k => getDocs(query(collection(db, "ct_follows"), where(k, "==", u), limit(200)))));
-  follows = [...fr.docs, ...fg.docs].map(d => d.data());
-  if (me && u !== me) { const d = await getDoc(doc(db, "ct_follows", me + "~" + u)); if (d.exists() && !follow(me, u)) follows.push(d.data()); }
-  const mine = follows.filter(f => f.from === u || f.to === u).map(f => f.from === u ? f.to : f.from);
-  await load(mine.slice(0, 60));
-  } catch (e) { console.error(e); }
   const box = sheet(), p = users[u], t = chosen(u), sum = totals(u);
   if (u !== me) current = u;
   box.append(face(u, 96), el("h2", "margin:8px 0", name(u)));
   if (t) box.append(badge(t, 76), el("div", "font-weight:800;color:" + COL[t.need][0], t.name));
-  const followers = follows.filter(f => f.to === u).map(f => f.from);
-  const following = follows.filter(f => f.from === u).map(f => f.to);
-  box.append(el("p", "", `${T("Bo‘y","Рост","Height")}: ${p.height || "—"} · ${T("Vazn","Вес","Weight")}: ${p.weight || "—"} · Set: ${sum.all}`),
-    el("p", "color:#94a3b8", `${T("Obunachilar","Подписчики","Followers")}: ${followers.length} · ${T("Obunalar","Подписки","Following")}: ${following.length}`));
+  box.append(el("p", "", `${T("Bo‘y","Рост","Height")}: ${p.height || "—"} · ${T("Vazn","Вес","Weight")}: ${p.weight || "—"} · Set: ${sum.all}`));
   if (u !== me) {
     box.append(el("p", "white-space:pre-wrap", users[u].bio || ""));
-    if (!me) return;
-    const ref = doc(db, "ct_follows", me + "~" + u), on = follow(me, u);
-    box.append(el("button", BTN, on ? T("Obunani bekor qilish","Отписаться","Unfollow") : T("Obuna bo‘lish","Подписаться","Follow"),
-      () => (on ? deleteDoc(ref) : setDoc(ref, { from: me, to: u })).then(() => profile(u)).catch(fail)));
     return;
   }
   const bio = el("textarea", INPUT); bio.maxLength = 300; bio.value = users[me].bio || "";
   bio.placeholder = T("O‘zingiz haqingizda yozing","Расскажите о себе","About you");
   const save = data => setDoc(doc(db, "ct_public", me), data, { merge: true }).then(() => Object.assign(users[me], data)).catch(fail);
   box.append(bio, el("button", BTN, T("Tavsifni saqlash","Сохранить описание","Save bio"), () => save({ bio: bio.value.trim() })));
-  people(box, T("Sizga obuna bo‘lganlar","Ваши подписчики","Your followers"), followers.filter(x => users[x]), profile);
   box.append(el("h4", "", T("Titulni tanlang","Выберите титул","Choose a title")));
   const grid = el("div", "display:grid;grid-template-columns:repeat(3,1fr);gap:8px");
   TITLES.forEach(x => {
