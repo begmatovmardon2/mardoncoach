@@ -1440,7 +1440,8 @@ const monthlyRanks=[
 ];
 function renderMonthlyRank(){
  const now=new Date();
- const total=sumTrackerSetsByPeriod(JSON.parse(localStorage.getItem("calisthenicsTrackerV2")||"{}"),"month",now);
+ const local=sumTrackerSetsByPeriod(JSON.parse(localStorage.getItem("calisthenicsTrackerV2")||"{}"),"month",now);
+ const total=typeof window.__cloudMonth==="number"?window.__cloudMonth:local;
  let index=0;
  monthlyRanks.forEach((r,i)=>{if(total>=r.min)index=i;});
  const rank=monthlyRanks[index].name;
@@ -1468,7 +1469,7 @@ function renderMonthlyRank(){
  const lang=["ru","en"].includes(document.documentElement.lang)?document.documentElement.lang:"uz";
  const words={uz:["OYLIK DARAJA","Faqat shu oydagi setlar hisoblanadi. Har oy boshidan boshlanadi."],ru:["РАНГ ЗА МЕСЯЦ","Считаются только подходы этого месяца. Каждый месяц начинается заново."],en:["MONTHLY RANK","Only this month’s sets count. It restarts every month."]}[lang];
  $("rankMonth").textContent=lang==="uz"?["Yanvar","Fevral","Mart","Aprel","May","Iyun","Iyul","Avgust","Sentabr","Oktabr","Noyabr","Dekabr"][now.getMonth()]+" "+now.getFullYear():now.toLocaleDateString(lang==="ru"?"ru-RU":"en-US",{month:"long",year:"numeric"});
- card.querySelector(".eyebrow").textContent=words[0];card.querySelector(".rank-note").textContent=words[1];
+ card.querySelector(".eyebrow").textContent=words[0];card.querySelector(".rank-note").textContent=words[1]+" · v2";
  $("rankEmblem").textContent=look.emoji;
  $("rankSetCount").textContent=total+" sets";
  $("rankSetGoal").textContent=index===10?"1500 / 1500 sets":total+" / "+next+" sets";
@@ -3250,6 +3251,11 @@ async function rank() {
     old.after(box);
   }
   const key = rankKey();
+  const owner = me || localStorage.getItem("ct_auth_active_user_v1");
+  if (owner) load([owner], true).then(() => {
+    window.__cloudMonth = users[owner]?.p?.[periodKey("month")]?.all_all;
+    window.renderMonthlyRank?.();
+  }).catch(e => console.error(e));
   champions(box);
   const pk = periodKey(period), mine = ++ticket;
   try {
@@ -3340,7 +3346,7 @@ if (saveBtn) {
 }
 const json = s => { try { return JSON.parse(s) || {}; } catch (e) { return {}; } };
 onAuthStateChanged(auth, user => {
-  stops.forEach(f => f()); stops = []; close(); users = {}; follows = []; seen = {}; topCache.clear();
+  stops.forEach(f => f()); stops = []; close(); users = {}; follows = []; seen = {}; topCache.clear(); window.__cloudMonth = undefined;
   me = user?.email?.endsWith("@ct-users.app") ? user.email.split("@")[0] : null;
   if (!user) return;
   const fail2 = e => console.error(e);
