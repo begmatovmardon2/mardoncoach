@@ -2222,7 +2222,7 @@ value.onchange=()=>{
   training:["Mashg‘ulotni boshlash","Bugungi treningni boshqar"],
   exercises:["Mashqlar","Ilovadagi tayyor va admin qo‘shgan mashqlar. All yoki kategoriya bo‘yicha ko‘ring."],
   plan:["Reja","Kunlik set maqsadlari va dam olish vaqtini belgilang"],
-  analytics:["Mashg‘ulot analizi","Progress va natijalar grafigi"],
+  analytics:["Recordlaringiz tahlili","Grafik chiqishi uchun avval Recordlar bo‘limida natija kiriting"],
   records:["Recordlar tarixi","Kunlik natijalar va mashg‘ulotlar"],
   rank:["Sportchilar reytingi","O‘rningiz va oylik ligangiz"],
   profile:["Sportchi profili","Shaxsiy ma’lumotlaringiz"],
@@ -2238,7 +2238,7 @@ value.onchange=()=>{
  const nav=document.getElementById("mainNavigation");
  const myExercisesBtn=document.createElement("button");myExercisesBtn.className="nav-btn";myExercisesBtn.dataset.page="myExercises";myExercisesBtn.innerHTML="<span>＋</span><small>Mening mashqlarim</small>";nav.appendChild(myExercisesBtn);
  const settingsBtn=document.createElement("button");settingsBtn.className="nav-btn";settingsBtn.dataset.page="settings";settingsBtn.innerHTML="<span>⚙</span><small>Settings</small>";nav.appendChild(settingsBtn);
- ["training","plan","exercises","myExercises","analytics","records","rank","profile","settings"].forEach(key=>{const b=nav.querySelector(`[data-page="${key}"]`);if(b)nav.appendChild(b)});
+ ["training","plan","exercises","myExercises","records","analytics","rank","profile","settings"].forEach(key=>{const b=nav.querySelector(`[data-page="${key}"]`);if(b)nav.appendChild(b)});
  nav.querySelector('[data-page="plan"]')?.remove();
  window.showAppPage=function(key){
    const freePages=["training","exercises","myExercises","profile","settings"];
@@ -2410,7 +2410,7 @@ let url=c.toDataURL("image/png");$("preview").src=url;$("preview").hidden=false;
  'Reja tanlash':'Select plan','Reja yaratish':'Create plan','Rejalar':'Plans','Mening rejam':'My plan',
  'Setlar':'Sets','Takrorlar':'Reps','Soniya':'Seconds','Kilogramm':'Kilograms','Vazn':'Weight',
  'Bosh sahifa':'Home','Mashg‘ulot':'Workout','Mashqlar':'Exercises','Mening mashqlarim':'My exercises',
- 'Reyting':'Leaderboard','Profil':'Profile','Sozlamalar':'Settings','Analiz':'Analysis','Recordlar':'Records',
+ 'Reyting':'Leaderboard','Profil':'Profile','Sozlamalar':'Settings','Analiz':'Analysis','Recordlaringiz tahlili':'Your record analysis','Grafik chiqishi uchun avval Recordlar bo‘limida natija kiriting':'Add results in Records first to see the charts','Recordlar':'Records',
  'Premium sotib olish':'Buy Premium','Admin bilan bog‘lanish':'Contact admin','Yangi akkaunt yaratish':'Create account'
  });
  Object.assign(T.ru,{
@@ -2427,7 +2427,7 @@ let url=c.toDataURL("image/png");$("preview").src=url;$("preview").hidden=false;
  'Reja tanlash':'Выбрать план','Reja yaratish':'Создать план','Rejalar':'Планы','Mening rejam':'Мой план',
  'Setlar':'Подходы','Takrorlar':'Повторения','Soniya':'Секунды','Kilogramm':'Килограммы','Vazn':'Вес',
  'Bosh sahifa':'Главная','Mashg‘ulot':'Тренировка','Mashqlar':'Упражнения','Mening mashqlarim':'Мои упражнения',
- 'Reyting':'Рейтинг','Profil':'Профиль','Sozlamalar':'Настройки','Analiz':'Анализ','Recordlar':'Записи',
+ 'Reyting':'Рейтинг','Profil':'Профиль','Sozlamalar':'Настройки','Analiz':'Анализ','Recordlaringiz tahlili':'Анализ ваших рекордов','Grafik chiqishi uchun avval Recordlar bo‘limida natija kiriting':'Сначала добавьте результаты в разделе «Записи», чтобы увидеть графики','Recordlar':'Записи',
  'Premium sotib olish':'Купить Premium','Admin bilan bog‘lanish':'Связаться с администратором','Yangi akkaunt yaratish':'Создать аккаунт'
  });
 
