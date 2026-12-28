@@ -2297,10 +2297,10 @@ value.onchange=()=>{
    let overlay=document.getElementById("premiumLockOverlay");
    if(overlay)return;
    overlay=document.createElement("div");overlay.id="premiumLockOverlay";
-   overlay.innerHTML='<div class="premium-lock-card"><div style="font-size:38px">🔒</div><h2>Bu bo‘lim Premium</h2><p>Ushbu oynadan foydalanish uchun Premium obunasini faollashtiring.</p><a id="premiumBuyLink" href="#" target="_blank" rel="noopener">⭐ Premium sotib olish</a><button type="button" id="premiumLockClose">Yopish</button></div>';
+   overlay.innerHTML='<div class="premium-lock-card"><div style="font-size:38px">🔒</div><h2>Bu bo‘lim Premium</h2><p>Ushbu oynadan foydalanish uchun Premium obunasini faollashtiring.</p><a id="premiumBuyLink" href="https://t.me/mardon_28" rel="noopener">⭐ Premium sotib olish</a><button type="button" id="premiumLockClose">Yopish</button></div>';
    document.body.appendChild(overlay);
    overlay.querySelector("#premiumLockClose").onclick=()=>overlay.remove();
-   (async()=>{try{await waitFirebase();const url=await window.__firestoreGetPurchaseLink();const a=overlay.querySelector("#premiumBuyLink");a.href=url;a.onclick=e=>{if(!url||url==="#"){e.preventDefault();alert("Premium havolasi hali belgilanmagan.");}};}catch(e){}})();
+   (async()=>{try{await waitFirebase();const url=await window.__firestoreGetPurchaseLink();if(/^https:\/\//i.test(url||""))overlay.querySelector("#premiumBuyLink").href=url;}catch(e){}})();
  }
  document.querySelectorAll("#mainNavigation .nav-btn").forEach(btn=>btn.addEventListener("click",()=>{
    window.showAppPage(btn.dataset.page);
