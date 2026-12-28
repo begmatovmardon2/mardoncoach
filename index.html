@@ -3140,11 +3140,14 @@ function people(box, title, ids, open) {
 async function profile(u) {
   await load([u], true);
   if (!users[u]) return;
+  follows = [];
+  try {
   const [fr, fg] = await Promise.all(["to", "from"].map(k => getDocs(query(collection(db, "ct_follows"), where(k, "==", u), limit(200)))));
   follows = [...fr.docs, ...fg.docs].map(d => d.data());
   if (me && u !== me) { const d = await getDoc(doc(db, "ct_follows", me + "~" + u)); if (d.exists() && !follow(me, u)) follows.push(d.data()); }
   const mine = follows.filter(f => f.from === u || f.to === u).map(f => f.from === u ? f.to : f.from);
   await load(mine.slice(0, 60));
+  } catch (e) { console.error(e); }
   const box = sheet(), p = users[u], t = chosen(u), sum = totals(u);
   if (u !== me) current = u;
   box.append(face(u, 96), el("h2", "margin:8px 0", name(u)));
@@ -3159,16 +3162,13 @@ async function profile(u) {
     const ref = doc(db, "ct_follows", me + "~" + u), on = follow(me, u);
     box.append(el("button", BTN, on ? T("Obunani bekor qilish","Отписаться","Unfollow") : T("Obuna bo‘lish","Подписаться","Follow"),
       () => (on ? deleteDoc(ref) : setDoc(ref, { from: me, to: u })).then(() => profile(u)).catch(fail)));
-    if (mutual(u)) box.append(el("button", BTN, T("Xabar yozish","Написать","Message"), () => chat(u)));
-    else box.append(el("p", "color:#94a3b8", T("Yozishish uchun ikkalangiz obuna bo‘lishingiz kerak.","Для переписки нужна взаимная подписка.","Messaging needs a mutual follow.")));
     return;
   }
   const bio = el("textarea", INPUT); bio.maxLength = 300; bio.value = users[me].bio || "";
   bio.placeholder = T("O‘zingiz haqingizda yozing","Расскажите о себе","About you");
   const save = data => setDoc(doc(db, "ct_public", me), data, { merge: true }).then(() => Object.assign(users[me], data)).catch(fail);
   box.append(bio, el("button", BTN, T("Tavsifni saqlash","Сохранить описание","Save bio"), () => save({ bio: bio.value.trim() })));
-  people(box, T("Do‘stlar (yozishish)","Друзья (чат)","Friends (chat)"), followers.filter(x => users[x] && mutual(x)), chat);
-  people(box, T("Sizga obuna bo‘lganlar","Ваши подписчики","Your followers"), followers.filter(x => users[x] && !mutual(x)), profile);
+  people(box, T("Sizga obuna bo‘lganlar","Ваши подписчики","Your followers"), followers.filter(x => users[x]), profile);
   box.append(el("h4", "", T("Titulni tanlang","Выберите титул","Choose a title")));
   const grid = el("div", "display:grid;grid-template-columns:repeat(3,1fr);gap:8px");
   TITLES.forEach(x => {
@@ -3179,19 +3179,6 @@ async function profile(u) {
     grid.append(c);
   });
   box.append(grid);
-}
-function chat(u) {
-  const box = sheet();
-  const msgs = el("div", "height:50vh;overflow:auto;display:flex;flex-direction:column;gap:6px;text-align:left");
-  const input = el("input", INPUT); input.maxLength = 500; input.placeholder = T("Xabar yozing","Сообщение","Message");
-  const col = collection(db, "ct_chats", [me, u].sort().join("~"), "messages");
-  const send = () => { const text = input.value.trim(); if (!text) return; input.value = ""; addDoc(col, { from: me, text, at: serverTimestamp() }).catch(e => { input.value = text; fail(e); }); };
-  input.onkeydown = e => { if (e.key === "Enter") send(); };
-  box.append(el("h3", "", name(u)), msgs, input, el("button", BTN, T("Yuborish","Отправить","Send"), send));
-  chatStop = onSnapshot(query(col, orderBy("at"), limitToLast(50)), s => {
-    msgs.replaceChildren(...s.docs.map(d => { const m = d.data(), mine = m.from === me; return el("div", `align-self:${mine ? "flex-end" : "flex-start"};max-width:80%;padding:8px 12px;border-radius:14px;white-space:pre-wrap;word-break:break-word;background:${mine ? "#2563eb" : "#1e293b"}`, m.text); }));
-    msgs.scrollTop = msgs.scrollHeight;
-  }, fail);
 }
 async function load(ids, fresh) {
   await Promise.all(ids.filter(u => fresh || !users[u]).map(async u => { const d = await getDoc(doc(db, "ct_public", u)); if (d.exists()) users[u] = d.data(); }));
@@ -3226,6 +3213,10 @@ async function rank() {
       line.append(face(u, 34)); if (t) line.append(badge(t, 34), el("small", "", t.name));
       who.append(line, el("b", "", name(u)));
       const n = el("div", "", (x.p?.[pk]?.[key] || 0) + " set"); n.className = "global-rank-total";
+      const ranks = typeof monthlyRanks !== "undefined" ? monthlyRanks : [];
+      const level = [...ranks].reverse().find(r => (x.p?.[pk]?.[key] || 0) >= r.min)?.name;
+      const LC = { Bronze:"#8a4b22", Silver:"#526579", Gold:"#946200", Platinum:"#087e83", Diamond:"#1766b3", Pro:"#6841b5", Elite:"#b43c20", Conqueror:"#8a641f", Monster:"#26733b", Legend:"#a12c66", GOAT:"#9b5a00" };
+      if (level) { const tag = el("span", `margin-left:6px;background:#fff;color:${LC[level] || "#334155"}`, level); tag.className = "global-rank-level"; n.append(tag); }
       const pos = el("div", "", ["🥇","🥈","🥉"][i] || i + 1); pos.className = "global-rank-position";
       row.append(pos, who, n); return row;
     }));
@@ -3263,23 +3254,7 @@ async function champions(after) {
       const n = el("div", "", users[u].p[champKey][key] + " set"); n.className = "global-rank-total";
       row.append(pos, who, n); out.append(row);
     });
-  } catch (e) { console.error(e); out.textContent = T("Yuklanmadi.", "Не загрузилось.", "Could not load."); }
-}
-function friends() {
-  const box = sheet(), input = el("input", INPUT), out = el("div", "text-align:left;min-height:40vh");
-  input.placeholder = T("Niknameni yozing", "Введите никнейм", "Type a nickname");
-  let timer;
-  input.oninput = () => { clearTimeout(timer); timer = setTimeout(async () => {
-    const q = input.value.trim().toLowerCase(); out.replaceChildren(); if (!q) return;
-    try {
-      const s = await getDocs(query(collection(db, "ct_public"), orderBy("nameLower"), startAt(q), endAt(q + "\uf8ff"), limit(20)));
-      if (input.value.trim().toLowerCase() !== q) return;
-      out.replaceChildren();
-      s.docs.forEach(d => users[d.id] = d.data());
-      if (s.empty) out.textContent = T("Topilmadi", "Не найдено", "Not found"); else people(out, "", s.docs.map(d => d.id), profile);
-    } catch (e) { fail(e); }
-  }, 400); };
-  box.append(el("h3", "", T("Do‘st qidirish", "Поиск друзей", "Find friends")), input, out);
+  } catch (e) { console.error(e); out.textContent = T("Yuklanmadi", "Не загрузилось", "Could not load") + " (" + (e.code || e.message) + ")"; }
 }
 const small = src => new Promise(res => {
   if (!String(src || "").startsWith("data:image/")) return res("");
@@ -3309,11 +3284,9 @@ async function publish(u, raw) {
 document.addEventListener("click", e => { const b = e.target.closest?.("[data-rank-period]"); if (b) { period = b.dataset.rankPeriod; rank(); } });
 document.addEventListener("change", e => { if (/^rank/i.test(e.target.id || "")) setTimeout(rank); });
 document.addEventListener("click", e => { if (/reyting|рейтинг|rank/i.test(e.target.closest?.("button,a,nav > *")?.textContent || "")) setTimeout(rank, 100); });
-const find = el("button", BTN + ";width:100%;margin:0 0 10px", "🔍 Friends", () => friends());
-document.getElementById("globalRankList")?.before(find);
 const saveBtn = document.getElementById("saveProfile");
 if (saveBtn) {
-  const open = el("button", BTN + ";width:100%;margin:10px 0 0", "🏅 Titul · Bio · Chat", () => me && profile(me));
+  const open = el("button", BTN + ";width:100%;margin:10px 0 0", "🏅 Titul · Bio", () => me && profile(me));
   saveBtn.after(open);
   const note = open.nextElementSibling;
   const setNote = () => { if (note) note.textContent = T("Rasm, bo‘y va vazn boshqa foydalanuvchilarga ko‘rinadi.","Фото, рост и вес видны другим пользователям.","Your photo, height and weight are visible to other users."); };
