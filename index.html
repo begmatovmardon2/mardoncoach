@@ -1469,7 +1469,7 @@ function renderMonthlyRank(){
  const lang=["ru","en"].includes(document.documentElement.lang)?document.documentElement.lang:"uz";
  const words={uz:["OYLIK DARAJA","Faqat shu oydagi setlar hisoblanadi. Har oy boshidan boshlanadi."],ru:["РАНГ ЗА МЕСЯЦ","Считаются только подходы этого месяца. Каждый месяц начинается заново."],en:["MONTHLY RANK","Only this month’s sets count. It restarts every month."]}[lang];
  $("rankMonth").textContent=lang==="uz"?["Yanvar","Fevral","Mart","Aprel","May","Iyun","Iyul","Avgust","Sentabr","Oktabr","Noyabr","Dekabr"][now.getMonth()]+" "+now.getFullYear():now.toLocaleDateString(lang==="ru"?"ru-RU":"en-US",{month:"long",year:"numeric"});
- card.querySelector(".eyebrow").textContent=words[0];card.querySelector(".rank-note").textContent=words[1]+" · v2";
+ card.querySelector(".eyebrow").textContent=words[0];card.querySelector(".rank-note").textContent=words[1];
  $("rankEmblem").textContent=look.emoji;
  $("rankSetCount").textContent=total+" sets";
  $("rankSetGoal").textContent=index===10?"1500 / 1500 sets":total+" / "+next+" sets";
@@ -3282,18 +3282,21 @@ function rankKey() {
   const key = f.scope + "_" + (f.scope === "all" ? "all" : f.detail);
   return COMBOS.includes(key) ? key : f.scope + "_all";
 }
-let champKey = "", champTicket = 0;
+let champKey = "", champScope = "all_all", champTicket = 0;
 async function champions(after) {
   let box = document.getElementById("waChamps");
   if (!box) { box = el("div", "margin-top:18px"); box.id = "waChamps"; after.after(box); }
   const now = new Date(), options = [];
   for (let y = now.getFullYear(); y >= 2026; y--) options.push(["y" + y, String(y)]);
   if (!options.some(o => o[0] === champKey)) champKey = options[0][0];
-  const mine = ++champTicket, key = rankKey();
+  const mine = ++champTicket, key = champScope;
   const select = el("select", INPUT), out = el("div", "margin-top:8px");
   options.forEach(([v, t], i) => { const o = el("option", "", i ? t : t + " · " + T("davom etmoqda", "идёт", "in progress")); o.value = v; select.append(o); });
   select.value = champKey; select.onchange = e => { e.stopPropagation(); champKey = select.value; champions(after); };
-  box.replaceChildren(el("h3", "", "🏆 " + T("Chempionlar", "Чемпионы", "Champions")), select, out);
+  const scope = el("select", INPUT + ";margin-bottom:8px");
+  [["all_all", "All"], ["workout_all", "Workout"], ["gym_all", "Gym"], ["workout_planche", "Planche"], ["workout_front", "Front Lever"], ["workout_weighted", "Weighted"], ["workout_weighted_dips", "Weighted Dips"], ["workout_weighted_pull_ups", "Weighted Pull Ups"]].forEach(([v, t]) => { const o = el("option", "", t); o.value = v; scope.append(o); });
+  scope.value = champScope; scope.onchange = e => { e.stopPropagation(); champScope = scope.value; champions(after); };
+  box.replaceChildren(el("h3", "", "🏆 " + T("Chempionlar", "Чемпионы", "Champions")), scope, select, out);
   try {
     const ids = await top(`p.${champKey}.${key}`, 3);
     if (mine !== champTicket) return;
