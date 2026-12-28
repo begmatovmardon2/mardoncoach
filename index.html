@@ -544,17 +544,19 @@ video:not([hidden]){display:block}
    finally{btn.disabled=false;}
  };
 
- async function renderUsers(){
-   const box=document.getElementById("adminUsers");box.innerHTML="Yuklanmoqda...";
+ let adminQuery="", adminSize=20, adminTicket=0;
+  window.__adminSearch=text=>{adminQuery=text;adminSize=20;renderUsers();};
+  async function renderUsers(){
+    const box=document.getElementById("adminUsers"), mine=++adminTicket;box.innerHTML="Yuklanmoqda...";
    try{
      await waitFirebase();
-     const users=await window.__firestoreListUsers(); box.innerHTML="";
+     const {users,more}=await window.__firestoreListUsers(adminQuery,adminSize); if(mine!==adminTicket)return; box.innerHTML="";
      users.forEach(user=>{
        const u=typeof user==="string"?user:user.username, frozen=!!(user&&user.frozen), premium=user&&user.premium||{};
        const active=!!(premium.active&&premium.expiresAt&&new Date(premium.expiresAt).getTime()>Date.now());
        const row=document.createElement("div");row.className="admin-user";row.style.cssText="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px;margin:9px 0;border:1px solid #40516b;border-radius:12px";
        const info=document.createElement("div");info.style.cssText="flex:1 1 100%;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap";
-       const name=document.createElement("b");name.textContent=u+(frozen?" — MUZLATILGAN":"");
+       const name=document.createElement("b");name.textContent=u+(user.nick&&user.nick!==u?" ("+user.nick+")":"")+(frozen?" — MUZLATILGAN":"");
        const status=document.createElement("span");status.textContent=active?("PREMIUM · "+new Date(premium.expiresAt).toLocaleDateString()):"FREE";status.style.color=active?"#34d399":"#fbbf24";info.append(name,status);
        const duration=document.createElement("select");duration.innerHTML='<option value="1">1 oylik</option><option value="3">3 oylik</option><option value="6">6 oylik</option><option value="12">1 yillik</option>';duration.value=String(premium.months||1);duration.style.flex="1 1 120px";
        const enable=document.createElement("button");enable.textContent="Premium yoqish";enable.onclick=async()=>{enable.disabled=true;try{await window.__firestoreSetUserPremium(u,Number(duration.value));await renderUsers();}catch(e){alert("Premium yoqilmadi: "+(e.message||e));enable.disabled=false;}};
@@ -565,7 +567,8 @@ video:not([hidden]){display:block}
        const resetPass=document.createElement("button");resetPass.className="secondary";resetPass.textContent="Parolni yangilash";resetPass.onclick=async()=>{const np=prompt(u+" uchun yangi parol kiriting (kamida 6 belgi):");if(np===null)return;if(np.length<6){alert("Parol kamida 6 belgidan iborat bo‘lsin.");return;}resetPass.disabled=true;try{await window.__firestoreResetUserPassword(u,np);alert("Parol yangilandi.");}catch(e){alert("Parolni yangilashda xatolik: "+(e.message||e));}finally{resetPass.disabled=false;}};
        row.append(info,credentials,duration,enable,disable,freeze,resetPass,del);box.appendChild(row);
      });
-     if(!box.children.length)box.textContent="Hozircha userlar yo‘q.";
+     if(!box.children.length)box.textContent=adminQuery.trim()?"Topilmadi.":"Hozircha userlar yo‘q.";
+      if(more){const next=document.createElement("button");next.type="button";next.textContent="Yana 20 ta";next.onclick=()=>{adminSize+=20;renderUsers();};box.appendChild(next);}
    }catch(e){box.textContent="Firebase xatosi: "+(e.message||e);}
  }
  const openAdminPanel=async()=>{
@@ -2758,9 +2761,26 @@ FREE|BEPUL|FREE|БЕСПЛАТНО
     return result;
   };
 
-  window.__firestoreListUsers = async () => {
-    const snap = await getDocs(collection(fsDb, "ct_users"));
-    return snap.docs.filter(d => (d.data() || {}).role !== "admin").map(d => ({ username:d.id, frozen:!!(d.data()||{}).frozen, premium:(d.data()||{}).premium||{} })).sort((a,b)=>a.username.localeCompare(b.username));
+  const FS_URL = "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+  window.__firestoreListUsers = async (text = "", size = 20) => {
+    const fs = await import(FS_URL);
+    const q = text.trim().toLowerCase(), users = collection(fsDb, "ct_users");
+    let docs, more = false;
+    if (!q) {
+      const snap = await getDocs(fs.query(users, fs.orderBy(fs.documentId()), fs.limit(size + 1)));
+      more = snap.docs.length > size; docs = snap.docs.slice(0, size);
+    } else {
+      const range = (col, field) => getDocs(fs.query(collection(fsDb, col), fs.orderBy(field), fs.startAt(q), fs.endAt(q + "\uf8ff"), fs.limit(20)));
+      const [byName, byNick] = await Promise.all([range("ct_users", fs.documentId()), range("ct_public", "nameLower")]);
+      const have = new Set(byName.docs.map(d => d.id));
+      const extra = await Promise.all(byNick.docs.filter(d => !have.has(d.id)).map(d => getDoc(doc(fsDb, "ct_users", d.id))));
+      docs = [...byName.docs, ...extra.filter(d => d.exists())];
+    }
+    const list = await Promise.all(docs.filter(d => (d.data() || {}).role !== "admin").map(async d => {
+      const x = d.data() || {}, card = await getDoc(doc(fsDb, "ct_public", d.id));
+      return { username: d.id, nick: card.exists() ? card.data().name || "" : "", frozen: !!x.frozen, premium: x.premium || {} };
+    }));
+    return { users: list, more };
   };
 
   window.__firestoreSetUserFrozen = async (username, frozen) => {
@@ -2852,7 +2872,7 @@ FREE|BEPUL|FREE|БЕСПЛАТНО
   };
 
   const watchData = (next, err) => auth.currentUser?.email === ADMIN_EMAIL
-    ? onSnapshot(collection(fsDb, "ct_data"), next, err)
+    ? () => {}
     : onSnapshot(doc(fsDb, "ct_data", auth.currentUser.email.split("@")[0]), d => next({ forEach: f => { if (d.exists()) f(d); } }), err);
   const listenData = () => watchData(snap => {
     const active = rawGet.call(localStorage, ACTIVE_KEY);
@@ -3177,6 +3197,15 @@ function periodKey(p) {
 }
 const COMBOS = ["all_all","workout_all","workout_planche","workout_front","workout_weighted","workout_weighted_dips","workout_weighted_pull_ups","gym_all"];
 let period = "all", ticket = 0, seen = {};
+const topCache = new Map();
+function top(field, n) {
+  let c = topCache.get(field);
+  if (!c || Date.now() - c.at > 300000) {
+    c = { at: Date.now(), ids: getDocs(query(collection(db, "ct_public"), orderBy(field, "desc"), limit(n))).then(s => s.docs.map(d => { users[d.id] = d.data(); return d.id; })) };
+    topCache.set(field, c); c.ids.catch(() => topCache.delete(field));
+  }
+  return c.ids;
+}
 async function rank() {
   const old = document.getElementById("globalRankList"); if (!old || !auth.currentUser) return;
   let box = document.getElementById("waRankList");
@@ -3188,10 +3217,10 @@ async function rank() {
   champions(box);
   const pk = periodKey(period), mine = ++ticket;
   try {
-    const snap = await getDocs(query(collection(db, "ct_public"), orderBy(`p.${pk}.${key}`, "desc"), limit(50)));
+    const ids = await top(`p.${pk}.${key}`, 10);
     if (mine !== ticket) return;
-    box.replaceChildren(...snap.docs.map((d, i) => {
-      const u = d.id, x = d.data(); users[u] = x;
+    box.replaceChildren(...ids.map((u, i) => {
+      const x = users[u] || {};
       const row = el("div", "cursor:pointer", null, () => profile(u)); row.className = "global-rank-row" + (u === me ? " is-me" : "");
       const who = el("div"), line = el("div", "display:flex;align-items:center;gap:6px"), t = chosen(u); who.className = "global-rank-user";
       line.append(face(u, 34)); if (t) line.append(badge(t, 34), el("small", "", t.name));
@@ -3224,13 +3253,12 @@ async function champions(after) {
   select.value = champKey; select.onchange = e => { e.stopPropagation(); champKey = select.value; champions(after); };
   box.replaceChildren(el("h3", "", "🏆 " + T("Chempionlar", "Чемпионы", "Champions")), select, out);
   try {
-    const s = await getDocs(query(collection(db, "ct_public"), orderBy(`p.${champKey}.${key}`, "desc"), limit(3)));
+    const ids = await top(`p.${champKey}.${key}`, 3);
     if (mine !== champTicket) return;
-    const win = s.docs.filter(d => d.data().p?.[champKey]?.[key] > 0);
+    const win = ids.filter(u => users[u]?.p?.[champKey]?.[key] > 0);
     if (!win.length) out.textContent = T("Hozircha chempion yo‘q.", "Пока нет чемпионов.", "No champions yet.");
-    win.forEach((d, i) => {
-      const u = d.id; users[u] = d.data();
-      const row = el("div", "cursor:pointer;margin:6px 0", null, () => profile(u)); row.className = "global-rank-row";
+    win.forEach((u, i) => {
+            const row = el("div", "cursor:pointer;margin:6px 0", null, () => profile(u)); row.className = "global-rank-row";
       const pos = el("div", "", ["🥇","🥈","🥉"][i]); pos.className = "global-rank-position";
       const who = el("div", "display:flex;align-items:center;gap:8px"); who.className = "global-rank-user"; who.append(face(u, 34), el("b", "", name(u)));
       const n = el("div", "", users[u].p[champKey][key] + " set"); n.className = "global-rank-total";
@@ -3276,13 +3304,12 @@ if (saveBtn) {
 }
 const json = s => { try { return JSON.parse(s) || {}; } catch (e) { return {}; } };
 onAuthStateChanged(auth, user => {
-  stops.forEach(f => f()); stops = []; close(); users = {}; follows = []; seen = {};
+  stops.forEach(f => f()); stops = []; close(); users = {}; follows = []; seen = {}; topCache.clear();
   me = user?.email?.endsWith("@ct-users.app") ? user.email.split("@")[0] : null;
   if (!user) return;
   const fail2 = e => console.error(e);
   if (me) stops.push(onSnapshot(doc(db, "ct_data", me), d => { if (d.exists()) publish(me, d.data()).then(rank).catch(fail2); }, fail2));
-  else getDocs(collection(db, "ct_data")).then(async s => { for (const d of s.docs) await publish(d.id, d.data()).catch(fail2); rank(); }).catch(fail2);
-  setTimeout(rank, 1500);
+    setTimeout(rank, 1500);
 });
 </script>
 <script>
@@ -3303,18 +3330,11 @@ onAuthStateChanged(auth, user => {
   });
   function show(n){panes.forEach(function(x,i){x.hidden=i!==n;tabs[i].style.background=i===n?"#2563eb":"#34465e"})}
   box.appendChild(bar); panes.forEach(function(x){box.appendChild(x)});
-  var search=document.createElement("input"); search.type="search"; search.placeholder="🔍 Username bo‘yicha qidirish";
+  var search=document.createElement("input"); search.type="search"; search.placeholder="🔍 Nik yoki username bo‘yicha qidirish";
   users.before(search);
-  function filter(){
-    var q=search.value.trim().toLowerCase();
-    users.querySelectorAll(".admin-user").forEach(function(row){
-      var name=row.querySelector("b");
-      row.style.display=!q||(name&&name.textContent.toLowerCase().indexOf(q)>-1)?"flex":"none";
-    });
-  }
-  search.oninput=filter;
-  new MutationObserver(filter).observe(users,{childList:true});
-  show(0);
+    var timer;
+  search.oninput=function(){clearTimeout(timer);timer=setTimeout(function(){window.__adminSearch(search.value)},400)};
+show(0);
 })();
 </script>
 </body>
