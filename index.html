@@ -419,7 +419,7 @@ video:not([hidden]){display:block}
 <div id="authGate">
  <div class="auth-box">
   <button id="entryAdminButton" type="button" class="auth-admin-corner">⚙ Admin</button>
-  <a id="purchaseLink" href="https://t.me/mardon_28" target="_blank" rel="noopener" class="premium-ad">
+  <a id="purchaseLink" href="#" rel="noopener" class="premium-ad">
    <span class="premium-ad-tag">PREMIUM</span>
    <span class="premium-ad-title">💎 Premium sotib olish</span>
    <span class="premium-ad-sub">Barcha imkoniyatlarni oching</span>
@@ -608,6 +608,7 @@ video:not([hidden]){display:block}
  document.getElementById("adminClose").onclick=()=>{modal.hidden=true;window.__signOut?.();};
  const purchaseInput=document.getElementById("purchaseUrlInput");
  const purchaseAnchor=document.getElementById("purchaseLink");
+  if(purchaseAnchor)purchaseAnchor.onclick=async e=>{e.preventDefault();try{await waitFirebase();location.href=await window.__firestoreGetPurchaseLink();}catch(err){alert("Sotib olish havolasini o‘qib bo‘lmadi: "+(err.message||err));}};
  async function loadPurchaseUrl(){
    try{
      await waitFirebase();
