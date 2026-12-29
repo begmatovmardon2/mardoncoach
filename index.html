@@ -673,7 +673,14 @@ video:not([hidden]){display:block}
    if(currentUser&&currentUser!=="__locked__")setTimeout(()=>window.renderSharedExerciseCatalog?.(),500);
  });
  function escExercise(v){return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
- window.__trimExerciseVideo=(f)=>readShortExerciseVideo(f,0,3072);
+ window.__checkExerciseVideo=f=>new Promise(res=>{
+    const v=document.createElement("video"),url=URL.createObjectURL(f);
+    const done=msg=>{URL.revokeObjectURL(url);if(msg)alert(msg);res(msg?null:f)};
+    v.preload="metadata";
+    v.onloadedmetadata=()=>done(Number.isFinite(v.duration)&&v.duration>61?"Video 1 daqiqadan uzun bo‘lmasin.":f.size>200*1024*1024?"Video hajmi 200 MB dan oshmasin.":"");
+    v.onerror=()=>done("Video ochilmadi.");
+    v.src=url;
+  });
   async function readShortExerciseVideo(file,startSeconds=0,maxKB=400){
    if(!file)return "";
    if(!file.type.startsWith("video/")){alert("Video faylini tanlang.");return null;}
@@ -1032,7 +1039,7 @@ video:not([hidden]){display:block}
     <label id="newCategoryWrap" hidden>Yangi kategoriya nomi<input id="newCategoryName" type="text" maxlength="30" placeholder="Masalan: Maltese yoki Chest"></label>
     <label id="newCategoryGroupWrap" hidden>Workout yo‘nalishi<select id="newCategoryGroup"><option value="planche">Planche</option><option value="front">Front Lever</option></select></label>
     <label>Mashq turi<select id="customExerciseType"><option value="reps">Reps — record hisoblanadi</option><option value="hold">Hold — record hisoblanmaydi</option></select></label>
-     <label>3 soniyalik video (ixtiyoriy, faqat shu telefonda)<input id="customExerciseVideo" type="file" accept="video/*"></label>
+     <label>Video, 1 daqiqagacha (ixtiyoriy, faqat shu telefonda)<input id="customExerciseVideo" type="file" accept="video/*"></label>
    </div>
    <div class="custom-exercise-actions"><button id="createCustomExercise" type="button">＋ Mashqni qo‘shish</button><select id="deleteExerciseSelect" aria-label="O‘chiriladigan mashqni tanlang"><option value="">O‘chiriladigan mashqni tanlang</option></select><button id="deleteSelectedExercise" class="delete-exercise-btn" type="button">🗑 Mashqni o‘chirish</button></div>
    <div class="custom-exercise-actions"><select id="deleteCategorySelect" aria-label="O‘chiriladigan kategoriyani tanlang"><option value="">O‘chiriladigan kategoriyani tanlang</option></select><button id="deleteSelectedCategory" class="delete-exercise-btn" type="button">🗑 Kategoriyani va ichidagi mashqlarni o‘chirish</button></div>
@@ -1157,11 +1164,12 @@ let db=JSON.parse(localStorage.getItem("calisthenicsTrackerV2")||"{}");
 $("date").value=dateISO(new Date());
 const profileKey="calisthenicsAthleteProfile";
 const localVideos={};
+const toVideoUrl=v=>typeof v==="string"?v:URL.createObjectURL(v);
 const localVideoDB=new Promise((res,rej)=>{const r=indexedDB.open("wa_local_exercise_videos",1);r.onupgradeneeded=()=>r.result.createObjectStore("videos");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 const localVideoKey=name=>(localStorage.getItem("ct_auth_active_user_v1")||"")+"|"+String(name||"").trim().toLowerCase();
 window.__localVideo=name=>localVideos[localVideoKey(name)]||"";
-window.__saveLocalVideo=async(name,data)=>{const d=await localVideoDB,key=localVideoKey(name);await new Promise((res,rej)=>{const t=d.transaction("videos","readwrite"),o=t.objectStore("videos");data?o.put(data,key):o.delete(key);t.oncomplete=res;t.onerror=t.onabort=()=>rej(t.error)});if(data)localVideos[key]=data;else delete localVideos[key]};
-localVideoDB.then(d=>{const r=d.transaction("videos").objectStore("videos").openCursor();r.onsuccess=()=>{const c=r.result;if(c){localVideos[c.key]=c.value;c.continue()}else window.renderSharedExerciseCatalog?.()}}).catch(()=>{});
+window.__saveLocalVideo=async(name,data)=>{const d=await localVideoDB,key=localVideoKey(name);await new Promise((res,rej)=>{const t=d.transaction("videos","readwrite"),o=t.objectStore("videos");data?o.put(data,key):o.delete(key);t.oncomplete=res;t.onerror=t.onabort=()=>rej(t.error)});if(data)localVideos[key]=toVideoUrl(data);else delete localVideos[key]};
+localVideoDB.then(d=>{const r=d.transaction("videos").objectStore("videos").openCursor();r.onsuccess=()=>{const c=r.result;if(c){localVideos[c.key]=toVideoUrl(c.value);c.continue()}else window.renderSharedExerciseCatalog?.()}}).catch(()=>{});
 const prof=()=>JSON.parse(localStorage.getItem(profileKey)||"{}");
 function syncCustomExercises(){let p=prof();(p.customExercises||[]).forEach((e,i)=>{if(!names[e.group])return;let key=e.name;if(!names[e.group].some(x=>x[0]===key))names[e.group].push([key,e.type||"reps",true,e.category||""]);});
  (p.hiddenExercises||[]).forEach(h=>{if(names[h.group])names[h.group]=names[h.group].filter(x=>x[0]!==h.name)});}
@@ -1649,7 +1657,7 @@ $("createCustomExercise").onclick=async()=>{
  if(p.customExercises.some(e=>e.group===group&&e.name.toLowerCase()===name.toLowerCase())){alert("Bu mashq mavjud.");return}
  const videoInput=$("customExerciseVideo"),file=videoInput.files[0],addBtn=$("createCustomExercise");
  addBtn.disabled=true;
- try{let data="";if(file){data=await window.__trimExerciseVideo(file);if(!data)return;}await window.__saveLocalVideo(name,data);}
+ try{let data="";if(file){data=await window.__checkExerciseVideo(file);if(!data)return;}await window.__saveLocalVideo(name,data);}
  catch(err){if(file){alert("Videoni telefonga saqlab bo‘lmadi.");return;}}
  finally{addBtn.disabled=false;}
  videoInput.value="";
@@ -3398,6 +3406,35 @@ onAuthStateChanged(auth, user => {
     var timer;
   search.oninput=function(){clearTimeout(timer);timer=setTimeout(function(){window.__adminSearch(search.value)},400)};
 show(0);
+})();
+</script>
+<script>
+(function(){
+  const host=document.getElementById("analyticsScreen"); if(!host)return;
+  const card=document.createElement("section"); card.className="card"; card.id="exerciseSetsChart"; host.appendChild(card);
+  const text={
+    uz:["Qaysi mashqni ko‘proq qilyapsiz","Barcha vaqt bo‘yicha eng ko‘p qilingan 10 ta mashq","set","Hali set qo‘shilmagan."],
+    en:["Your most performed exercises","Top 10 exercises of all time","sets","No sets yet."],
+    ru:["Какие упражнения вы делаете чаще","10 самых частых упражнений за всё время","подх.","Подходов пока нет."]
+  };
+  const add=(parent,tag,value,css)=>{const n=document.createElement(tag);n.textContent=value;n.style.cssText=css||"";parent.appendChild(n);return n};
+  function draw(){
+    const t=text[document.documentElement.lang]||text.uz,totals={};
+    Object.values(db||{}).forEach(day=>Object.values(day?.sets||{}).forEach(group=>Object.entries(group||{}).forEach(([name,n])=>{totals[name]=(totals[name]||0)+(Number(n)||0)})));
+    const top=Object.entries(totals).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,10);
+    card.textContent="";
+    add(card,"h2",t[0]); add(card,"div",t[1],"opacity:.7;margin-bottom:14px");
+    if(!top.length){add(card,"div",t[3]);return}
+    top.forEach(([name,n],i)=>{
+      const row=add(card,"div","","margin-bottom:12px"),head=add(row,"div","","display:flex;justify-content:space-between;gap:10px;margin-bottom:5px");
+      add(head,"b",(i+1)+". "+name,"min-width:0;overflow-wrap:anywhere"); add(head,"b",n+" "+t[2],"white-space:nowrap");
+      const track=add(row,"div","","height:14px;border-radius:8px;background:rgba(128,128,128,.25);overflow:hidden");
+      add(track,"div","","height:100%;border-radius:8px;background:#22c55e;width:"+(n/top[0][1]*100)+"%");
+    });
+  }
+  document.addEventListener("click",e=>{if(e.target.closest?.('[data-page="analytics"]'))setTimeout(draw,50)});
+  new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+  draw();
 })();
 </script>
 </body>
