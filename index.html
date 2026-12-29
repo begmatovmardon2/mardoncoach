@@ -389,6 +389,9 @@ video:not([hidden]){display:block}
 *,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
 *{animation-iteration-count:1!important}
 </style>
+<script>/* all videos play without sound */
+["loadstart","play","volumechange"].forEach(n=>document.addEventListener(n,e=>{const v=e.target;if(v.tagName==="VIDEO"&&!v.muted)v.muted=true},true));
+</script>
 </head>
 <body>
 
@@ -695,7 +698,8 @@ video:not([hidden]){display:block}
        const ctx=canvas.getContext("2d");stream=canvas.captureStream(30);
        const draw=()=>{try{ctx.drawImage(video,0,0,canvas.width,canvas.height)}catch(e){}drawFrame=requestAnimationFrame(draw)};draw();
      }else{alert("Bu brauzer videoni qirqishni qo‘llab-quvvatlamaydi. Chrome brauzerida urinib ko‘ring.");return null;}
-     const mime=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(t=>MediaRecorder.isTypeSupported(t))||"";
+     stream.getAudioTracks().forEach(t=>stream.removeTrack(t));
+     const mime=["video/webm;codecs=vp8","video/webm"].find(t=>MediaRecorder.isTypeSupported(t))||"";
      const recorder=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:700000,audioBitsPerSecond:48000}:{videoBitsPerSecond:700000});
      const chunks=[];recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
      const finished=new Promise((resolve,reject)=>{recorder.onstop=()=>resolve(new Blob(chunks,{type:recorder.mimeType||"video/webm"}));recorder.onerror=()=>reject(new Error("Videoni qirqishda xatolik."));});
