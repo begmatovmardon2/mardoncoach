@@ -3479,7 +3479,8 @@ html{--wa-bg:#080f20;--wa-card:#142139;--wa-ac:#4f8cff}
 .ctr{display:flex;align-items:center;justify-content:center;gap:24px;margin:14px 0}.ctr .round{width:58px;height:58px;border-radius:50%;border:0;padding:0;font-size:26px;background:var(--wa-ac)!important;color:#fff!important}
 .bigpie{width:124px;height:124px;border-radius:50%;display:grid;place-items:center}.bigpie>div{width:96px;height:96px;border-radius:50%;background:var(--wa-bg);display:grid;place-items:center;font-size:22px;font-weight:800}
 .xb.full{display:block;width:100%;margin:0 0 12px;padding:14px}.donemsg{text-align:center;font-weight:800;margin:0 0 12px}
-#waWin .exrow{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;margin:8px 0;padding:15px;text-align:left;border-radius:14px;background:var(--wa-card)!important;color:#fff!important;border:1px solid color-mix(in srgb,var(--wa-ac) 35%,transparent)!important}
+#waWin .xb.start{margin-top:18px;font-size:17px}
+#waWin .exrow{box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;margin:8px 0;padding:15px;text-align:left;border-radius:14px;background:var(--wa-card)!important;color:#fff!important;border:1px solid color-mix(in srgb,var(--wa-ac) 35%,transparent)!important}
 #waWin .exrow.on{border:2px solid var(--wa-ac)!important}
 #waPick{position:fixed;inset:0;z-index:100003;overflow:auto;padding:16px;color:#edf4ff}#waPick video{width:100%;max-height:40vh;background:#000;border-radius:12px}#waPick .xb{display:block;width:100%;margin:8px 0}
 #waWin .timerbox button,#waWin .timerbox button.secondary{background:var(--wa-ac)!important;border-color:var(--wa-ac)!important;box-shadow:none!important}
@@ -3507,7 +3508,7 @@ async function load(){
   }catch(err){console.error(err)}
   draw();loadMyVids();
 }
-const I={"Qo‘shimcha trenirovka": ["Extra workout", "Дополнительная тренировка"], "Qo‘shimcha mashq qilish": ["Do an extra exercise", "Сделать дополнительное упражнение"], "Mening mashqlarim": ["My exercises", "Мои упражнения"], "Orqaga": ["Back", "Назад"], "Bo‘limlar": ["Sections", "Разделы"], "Level": ["Level", "Уровень"], "Bugun": ["Today", "Сегодня"], "set": ["sets", "подх."], "Hali mashq qo‘shilmagan.": ["No exercises yet.", "Упражнений пока нет."], "Setlar orasidagi dam": ["Rest between sets", "Отдых между подходами"], "Dam vaqti": ["Rest time", "Время отдыха"], "daqiqa": ["min", "мин"], "Boshlash": ["Start", "Старт"], "Pauza": ["Pause", "Пауза"], "Davom ettirish": ["Resume", "Продолжить"], "Qayta boshlash": ["Start again", "Начать заново"], "Qayta": ["Reset", "Сброс"], "Dam tugadi!": ["Rest is over!", "Отдых окончен!"], "Mashq nomi": ["Exercise name", "Название упражнения"], "Qo‘shish": ["Add", "Добавить"], "O‘chirish": ["Delete", "Удалить"], "o‘chirilsinmi?": ["— delete it?", "— удалить?"], "Ro‘yxat bo‘sh. “Mening mashqlarim”da mashq qo‘shing.": ["The list is empty. Add an exercise in “My exercises”.", "Список пуст. Добавьте упражнение в «Мои упражнения»."], "Videoni ko‘rish": ["Watch video", "Смотреть видео"], "Yuklanmoqda… internetni tekshiring.": ["Loading… check your internet.", "Загрузка… проверьте интернет."], "Mening Premium mashqlarim": ["My Premium exercises", "Мои Premium-упражнения"], "Hali ochilgan mashq yo‘q.": ["No unlocked exercises yet.", "Открытых упражнений пока нет."], "Bu level Premium. Sotib olish sahifasiga o‘tasizmi?": ["This level is Premium. Open the purchase page?", "Это Premium-уровень. Перейти на страницу покупки?"], "elementini qisqa muddatda professional o‘rganing": ["— learn this skill professionally in a short time", "— освойте этот элемент профессионально за короткий срок"], "Video tayyorlanmadi": ["The video could not be prepared", "Не удалось подготовить видео"], "Rasm ochilmadi": ["The image could not be opened", "Не удалось открыть изображение"], "WA Academy boshqaruvi": ["WA Academy management", "Управление WA Academy"], "WA Academy boshqaruvi: premium, mashq, bo‘lim": ["WA Academy management: premium, exercises, sections", "Управление WA Academy: премиум, упражнения, разделы"], "Saqlanmadi": ["Not saved", "Не сохранено"], "Yopish": ["Close", "Закрыть"], "Premium ochish": ["Unlock Premium", "Открыть Premium"], "Mashqlar": ["Exercises", "Упражнения"], "Bo‘lim va Level": ["Sections and levels", "Разделы и уровни"], "Bo‘lim": ["Section", "Раздел"], "1. Foydalanuvchini tanlang": ["1. Choose a user", "1. Выберите пользователя"], "Foydalanuvchi": ["User", "Пользователь"], "tanlang": ["choose", "выберите"], "2. Bo‘limni tanlang": ["2. Choose a section", "2. Выберите раздел"], "3. Level’larni belgilang": ["3. Select levels", "3. Отметьте уровни"], "Saqlash": ["Save", "Сохранить"], "uchun saqlandi.": ["— saved.", "— сохранено."], "Qayerga qo‘shiladi?": ["Where to add?", "Куда добавить?"], "Yangi mashq": ["New exercise", "Новое упражнение"], "Setlar soni": ["Number of sets", "Количество подходов"], "Takror yoki vaqt": ["Reps or time", "Повторы или время"], "Video (ixtiyoriy, 3 soniya qirqib olinadi)": ["Video (optional, trimmed to 3 seconds)", "Видео (необязательно, обрезается до 3 секунд)"], "Video boshlanish vaqti (soniya)": ["Video start time (seconds)", "Начало видео (секунды)"], "Mashqni saqlash": ["Save exercise", "Сохранить упражнение"], "Shu leveldagi mashqlar": ["Exercises in this level", "Упражнения этого уровня"], "uchun video": ["— video", "— видео"], "Video saqlandi.": ["Video saved.", "Видео сохранено."], "Yangi bo‘lim": ["New section", "Новый раздел"], "Bo‘lim nomi": ["Section name", "Название раздела"], "Bo‘lim qo‘shish": ["Add section", "Добавить раздел"], "Bo‘limni tahrirlash": ["Edit section", "Редактировать раздел"], "Tavsif": ["Description", "Описание"], "Rasm (ixtiyoriy)": ["Image (optional)", "Картинка (необязательно)"], "Level qo‘shish": ["Add level", "Добавить уровень"], "Bo‘limni o‘chirish": ["Delete section", "Удалить раздел"], "butunlay o‘chirilsinmi?": ["— delete permanently?", "— удалить навсегда?"], "Bunday foydalanuvchi yo‘q.": ["No such user.", "Такого пользователя нет."], "Qo‘shimcha mashg‘ulot": ["Extra training", "Дополнительная тренировка"], "O‘zingiz qo‘shgan mashqlar": ["Exercises you added", "Добавленные вами упражнения"], "Mashq qo‘shish": ["Add exercise", "Добавить упражнение"], "Ro‘yxat bo‘sh.": ["The list is empty.", "Список пуст."], "Video qo‘yish": ["Add video", "Добавить видео"], "Videoni o‘chirish": ["Delete video", "Удалить видео"], "Video o‘chirilsinmi?": ["Delete the video?", "Удалить видео?"], "Video faqat shu qurilmada saqlanadi.": ["The video is saved on this device only.", "Видео сохраняется только на этом устройстве."], "Video barcha foydalanuvchilarga ko‘rinadi.": ["All users will see the video.", "Видео увидят все пользователи."], "Video tanlang": ["Choose a video", "Выберите видео"], "Qaysi soniyadan kesilsin? (3 soniya olinadi)": ["Cut from which second? (3 seconds are taken)", "С какой секунды вырезать? (берутся 3 секунды)"], "Videoda turgan joyni olish": ["Use the current video position", "Взять текущий момент видео"], "Kesib saqlash": ["Cut and save", "Вырезать и сохранить"], "Kesilmoqda… kuting.": ["Cutting… please wait.", "Обрезка… подождите."], "Bekor qilish": ["Cancel", "Отмена"], "Qidirish": ["Search", "Поиск"], "Barcha bo‘limlar": ["All sections", "Все разделы"], "Barcha darajalar": ["All levels", "Все уровни"], "Hech narsa topilmadi.": ["Nothing found.", "Ничего не найдено."], "Mashqni tugatish": ["Finish exercise", "Завершить упражнение"], "Bajarildi": ["Done", "Выполнено"], "Video qo‘yilmagan": ["No video added", "Видео не добавлено"]};
+const I={"Qo‘shimcha trenirovka": ["Extra workout", "Дополнительная тренировка"], "Qo‘shimcha mashq qilish": ["Do an extra exercise", "Сделать дополнительное упражнение"], "Mening mashqlarim": ["My exercises", "Мои упражнения"], "Orqaga": ["Back", "Назад"], "Bo‘limlar": ["Sections", "Разделы"], "Level": ["Level", "Уровень"], "Bugun": ["Today", "Сегодня"], "set": ["sets", "подх."], "Hali mashq qo‘shilmagan.": ["No exercises yet.", "Упражнений пока нет."], "Setlar orasidagi dam": ["Rest between sets", "Отдых между подходами"], "Dam vaqti": ["Rest time", "Время отдыха"], "daqiqa": ["min", "мин"], "Boshlash": ["Start", "Старт"], "Pauza": ["Pause", "Пауза"], "Davom ettirish": ["Resume", "Продолжить"], "Qayta boshlash": ["Start again", "Начать заново"], "Qayta": ["Reset", "Сброс"], "Dam tugadi!": ["Rest is over!", "Отдых окончен!"], "Mashq nomi": ["Exercise name", "Название упражнения"], "Qo‘shish": ["Add", "Добавить"], "O‘chirish": ["Delete", "Удалить"], "o‘chirilsinmi?": ["— delete it?", "— удалить?"], "Ro‘yxat bo‘sh. “Mening mashqlarim”da mashq qo‘shing.": ["The list is empty. Add an exercise in “My exercises”.", "Список пуст. Добавьте упражнение в «Мои упражнения»."], "Videoni ko‘rish": ["Watch video", "Смотреть видео"], "Yuklanmoqda… internetni tekshiring.": ["Loading… check your internet.", "Загрузка… проверьте интернет."], "Mening Premium mashqlarim": ["My Premium exercises", "Мои Premium-упражнения"], "Hali ochilgan mashq yo‘q.": ["No unlocked exercises yet.", "Открытых упражнений пока нет."], "Bu level Premium. Sotib olish sahifasiga o‘tasizmi?": ["This level is Premium. Open the purchase page?", "Это Premium-уровень. Перейти на страницу покупки?"], "elementini qisqa muddatda professional o‘rganing": ["— learn this skill professionally in a short time", "— освойте этот элемент профессионально за короткий срок"], "Video tayyorlanmadi": ["The video could not be prepared", "Не удалось подготовить видео"], "Rasm ochilmadi": ["The image could not be opened", "Не удалось открыть изображение"], "WA Academy boshqaruvi": ["WA Academy management", "Управление WA Academy"], "WA Academy boshqaruvi: premium, mashq, bo‘lim": ["WA Academy management: premium, exercises, sections", "Управление WA Academy: премиум, упражнения, разделы"], "Saqlanmadi": ["Not saved", "Не сохранено"], "Yopish": ["Close", "Закрыть"], "Premium ochish": ["Unlock Premium", "Открыть Premium"], "Mashqlar": ["Exercises", "Упражнения"], "Bo‘lim va Level": ["Sections and levels", "Разделы и уровни"], "Bo‘lim": ["Section", "Раздел"], "1. Foydalanuvchini tanlang": ["1. Choose a user", "1. Выберите пользователя"], "Foydalanuvchi": ["User", "Пользователь"], "tanlang": ["choose", "выберите"], "2. Bo‘limni tanlang": ["2. Choose a section", "2. Выберите раздел"], "3. Level’larni belgilang": ["3. Select levels", "3. Отметьте уровни"], "Saqlash": ["Save", "Сохранить"], "uchun saqlandi.": ["— saved.", "— сохранено."], "Qayerga qo‘shiladi?": ["Where to add?", "Куда добавить?"], "Yangi mashq": ["New exercise", "Новое упражнение"], "Setlar soni": ["Number of sets", "Количество подходов"], "Takror yoki vaqt": ["Reps or time", "Повторы или время"], "Video (ixtiyoriy, 3 soniya qirqib olinadi)": ["Video (optional, trimmed to 3 seconds)", "Видео (необязательно, обрезается до 3 секунд)"], "Video boshlanish vaqti (soniya)": ["Video start time (seconds)", "Начало видео (секунды)"], "Mashqni saqlash": ["Save exercise", "Сохранить упражнение"], "Shu leveldagi mashqlar": ["Exercises in this level", "Упражнения этого уровня"], "uchun video": ["— video", "— видео"], "Video saqlandi.": ["Video saved.", "Видео сохранено."], "Yangi bo‘lim": ["New section", "Новый раздел"], "Bo‘lim nomi": ["Section name", "Название раздела"], "Bo‘lim qo‘shish": ["Add section", "Добавить раздел"], "Bo‘limni tahrirlash": ["Edit section", "Редактировать раздел"], "Tavsif": ["Description", "Описание"], "Rasm (ixtiyoriy)": ["Image (optional)", "Картинка (необязательно)"], "Level qo‘shish": ["Add level", "Добавить уровень"], "Bo‘limni o‘chirish": ["Delete section", "Удалить раздел"], "butunlay o‘chirilsinmi?": ["— delete permanently?", "— удалить навсегда?"], "Bunday foydalanuvchi yo‘q.": ["No such user.", "Такого пользователя нет."], "Qo‘shimcha mashg‘ulot": ["Extra training", "Дополнительная тренировка"], "O‘zingiz qo‘shgan mashqlar": ["Exercises you added", "Добавленные вами упражнения"], "Mashq qo‘shish": ["Add exercise", "Добавить упражнение"], "Ro‘yxat bo‘sh.": ["The list is empty.", "Список пуст."], "Video qo‘yish": ["Add video", "Добавить видео"], "Videoni o‘chirish": ["Delete video", "Удалить видео"], "Video o‘chirilsinmi?": ["Delete the video?", "Удалить видео?"], "Video faqat shu qurilmada saqlanadi.": ["The video is saved on this device only.", "Видео сохраняется только на этом устройстве."], "Video barcha foydalanuvchilarga ko‘rinadi.": ["All users will see the video.", "Видео увидят все пользователи."], "Video tanlang": ["Choose a video", "Выберите видео"], "Qaysi soniyadan kesilsin? (3 soniya olinadi)": ["Cut from which second? (3 seconds are taken)", "С какой секунды вырезать? (берутся 3 секунды)"], "Videoda turgan joyni olish": ["Use the current video position", "Взять текущий момент видео"], "Kesib saqlash": ["Cut and save", "Вырезать и сохранить"], "Kesilmoqda… kuting.": ["Cutting… please wait.", "Обрезка… подождите."], "Bekor qilish": ["Cancel", "Отмена"], "Qidirish": ["Search", "Поиск"], "Barcha bo‘limlar": ["All sections", "Все разделы"], "Barcha darajalar": ["All levels", "Все уровни"], "Hech narsa topilmadi.": ["Nothing found.", "Ничего не найдено."], "Mashqni tugatish": ["Finish exercise", "Завершить упражнение"], "Bajarildi": ["Done", "Выполнено"], "Video qo‘yilmagan": ["No video added", "Видео не добавлено"], "Mashg‘ulotni boshlash": ["Start workout", "Начать тренировку"]};
 const t=u=>{const i={en:0,ru:1}[document.documentElement.lang];return i===undefined?u:(I[u]?.[i]??u)};
 async function saveVideo(name,file,start){
   const videoData=await readShortExerciseVideo(file,start);
@@ -3577,12 +3578,6 @@ async function setShared(name,videoData){
   if(videoData)videos[name.toLowerCase()]=videoData;else delete videos[name.toLowerCase()];
 }
 const nameBtn=(name,src)=>btn2("vbtn",(src?"▶ ":"")+name,()=>openExerciseVideo(name,src||""));
-function extraBlock(){
-  const b=h("div","xc"),g=h("div","wgrid");
-  mine().forEach(n=>{const c=h("div","tile");c.append(nameBtn(n,myVids[vidKey(n)]),counter("Qo‘shimcha · "+n));g.append(c)});
-  b.append(h("h3","",t("Qo‘shimcha mashg‘ulot")),mine().length?g:h("p","",t("Ro‘yxat bo‘sh.")),btn2("xb","＋ "+t("Mashq qo‘shish"),openMine));
-  return b;
-}
 function extraSection(){
   const c=btn2("wc","",()=>{win={extra:true};draw();document.getElementById("waWin").scrollTop=0}),tx=h("span","tx");
   c.textContent="";tx.append(h("b","",t("Qo‘shimcha mashg‘ulot")),h("small","",t("O‘zingiz qo‘shgan mashqlar")));c.append(h("span","im","＋"),tx);return c;
@@ -3611,26 +3606,37 @@ function videoBox(src){
   if(playerSrc!==src){player=h("video","pv");player.controls=true;player.muted=true;player.loop=true;player.autoplay=true;player.playsInline=true;player.src=src;playerSrc=src}
   return player;
 }
-function workout(w,e){
-  const items=e.ex.filter(x=>x.level===win.l);
-  if(!items.length){w.append(h("p","",t("Hali mashq qo‘shilmagan.")),timerCard());return}
+const setsOf=n=>Number(prof().extraSets?.[n])||3;
+const saveSets=(n,v)=>{const p=prof();(p.extraSets||={})[n]=Math.max(1,Math.min(50,Math.round(Number(v))||3));localStorage.setItem(profileKey,JSON.stringify(p))};
+const itemsOf=e=>e
+  ?e.ex.filter(x=>x.level===win.l).map(x=>({name:x.name,goal:x.goal||"",sets:Number(x.sets)||3,log:logName(e,win.l,x),src:videos[x.name.toLowerCase()]}))
+  :mine().map(n=>({name:n,goal:"",sets:setsOf(n),log:"Qo‘shimcha · "+n,src:myVids[vidKey(n)]}));
+const top0=()=>{const w=document.getElementById("waWin");if(w)w.scrollTop=0};
+function preview(w,items,extra){
+  items.forEach(v=>{const row=h("div","exrow");row.append(h("span","",v.name),h("small","",v.goal||v.sets+" "+t("set")));w.append(row)});
+  if(!items.length)w.append(h("p","",t(extra?"Ro‘yxat bo‘sh.":"Hali mashq qo‘shilmagan.")));
+  if(extra)w.append(btn2("xb gr full","＋ "+t("Mashq qo‘shish"),openMine));
+  if(items.length)w.append(btn2("xb full start","▶ "+t("Mashg‘ulotni boshlash"),()=>{
+    const done=current().doneEx||{};win.i=Math.max(0,items.findIndex(v=>!done[v.log]));win.started=true;draw();top0()}));
+}
+function workout(w,items){
   win.i=Math.min(win.i||0,items.length-1);
-  const x=items[win.i],name=logName(e,win.l,x),target=Number(x.sets)||3,day=current(),today=day.sets.academy?.[name]||0;
-  const video=videoBox(videos[x.name.toLowerCase()]);
+  const x=items[win.i],name=x.log,target=x.sets,day=current(),today=day.sets.academy?.[name]||0;
+  const video=videoBox(x.src);
   const set=d=>{const c=current(),n=Math.max(0,(c.sets.academy?.[name]||0)+d);(c.sets.academy||={})[name]=n;if(n<target&&c.doneEx)delete c.doneEx[name];save();draw()};
   const pie=h("div","bigpie"),inner=h("div","",today+" / "+target);
   pie.style.background=`conic-gradient(var(--wa-ac) ${Math.min(100,today/target*100)}%,color-mix(in srgb,var(--wa-ac) 15%,var(--wa-card)) 0)`;pie.append(inner);
   const ctr=h("div","ctr");ctr.append(btn2("round","−",()=>set(-1)),pie,btn2("round","+",()=>set(1)));
-  w.append(video,h("h3","pname",x.name),h("div","pgoal",x.goal||""),ctr);
+  w.append(video,h("h3","pname",x.name),h("div","pgoal",x.goal),ctr);
   if(day.doneEx?.[name])w.append(h("div","donemsg","✅ "+t("Bajarildi")));
   else if(today>=target)w.append(btn2("xb full","✅ "+t("Mashqni tugatish"),()=>{
     const c=current();(c.doneEx||={})[name]=true;
-    const next=items.findIndex(v=>!c.doneEx[logName(e,win.l,v)]);if(next>=0)win.i=next;
-    save();draw();document.getElementById("waWin").scrollTop=0}));
+    const next=items.findIndex(v=>!c.doneEx[v.log]);if(next>=0)win.i=next;
+    save();draw();top0()}));
   w.append(timerCard(),h("h3","",t("Mashqlar")));
-  items.forEach((v,i)=>{const k=logName(e,win.l,v),n=day.sets.academy?.[k]||0;
-    const row=btn2("exrow"+(i===win.i?" on":""),"",()=>{win.i=i;draw();document.getElementById("waWin").scrollTop=0});
-    row.append(h("span","",(day.doneEx?.[k]?"✅ ":"")+v.name),h("small","",n+" / "+(Number(v.sets)||3)+" "+t("set")));w.append(row)});
+  items.forEach((v,i)=>{const n=day.sets.academy?.[v.log]||0;
+    const row=btn2("exrow"+(i===win.i?" on":""),"",()=>{win.i=i;draw();top0()});
+    row.append(h("span","",(day.doneEx?.[v.log]?"✅ ":"")+v.name),h("small","",n+" / "+v.sets+" "+t("set")));w.append(row)});
   if(video.play)setTimeout(()=>video.play().catch(()=>{}),0);
 }
 function levelWindow(){
@@ -3638,9 +3644,11 @@ function levelWindow(){
   const y=w.scrollTop,e=win&&data?.els.find(x=>x.id===win.id),show=!!(e||win?.extra);
   w.textContent="";w.hidden=!show;document.body.style.overflow=show?"hidden":"";
   if(!show){player?.pause();return}
-  w.append(btn2("xb","← "+t("Orqaga"),()=>{win=null;draw()}));
-  if(e){w.append(h("h2","",e.name+" · "+t("Level")+" "+win.num));workout(w,e)}
-  else w.append(timerCard(),extraBlock());
+  const items=itemsOf(e),started=win.started&&items.length;
+  if(!started)player?.pause();
+  w.append(btn2("xb","← "+t("Orqaga"),()=>{if(started)win.started=false;else win=null;draw();top0()}),
+    h("h2","",e?e.name+" · "+t("Level")+" "+win.num:t("Qo‘shimcha mashg‘ulot")));
+  if(started)workout(w,items);else preview(w,items,!e);
   w.scrollTop=y;
 }
 function minePage(){
@@ -3649,7 +3657,8 @@ function minePage(){
   c.append(h("h3","",t("Mening mashqlarim")),h("p","",t("Video faqat shu qurilmada saqlanadi.")),add,btn2("xb","＋ "+t("Qo‘shish"),()=>{const n=add.value.trim();if(!n)return;if(!mine().some(v=>v.toLowerCase()===n.toLowerCase()))saveMine([...mine(),n]);draw();loadMyVids()}));
   const g=h("div","wgrid");
   mine().forEach(n=>{const i=h("div","tile"),k=vidKey(n),src=myVids[k];
-    i.append(nameBtn(n,src),btn2("act","🎬 "+t("Video qo‘yish"),()=>pickVideo(n,"Video faqat shu qurilmada saqlanadi.",async data=>{await vidRun("readwrite",s=>s.put(data,k));myVids[k]=data})));
+    const num=h("input","xin"),lab=h("label","",t("Setlar soni"));num.type="number";num.min="1";num.max="50";num.value=setsOf(n);num.onchange=()=>{saveSets(n,num.value);draw()};lab.append(num);
+    i.append(nameBtn(n,src),lab,btn2("act","🎬 "+t("Video qo‘yish"),()=>pickVideo(n,"Video faqat shu qurilmada saqlanadi.",async data=>{await vidRun("readwrite",s=>s.put(data,k));myVids[k]=data})));
     if(src)i.append(btn2("act","✕ "+t("Videoni o‘chirish"),async()=>{if(!confirm(t("Video o‘chirilsinmi?")))return;await vidRun("readwrite",s=>s.delete(k));delete myVids[k];draw()}));
     i.append(btn2("act del","🗑 "+t("O‘chirish"),async()=>{if(!confirm(n+" "+t("o‘chirilsinmi?")))return;saveMine(mine().filter(v=>v!==n));delete myVids[k];draw();try{await vidRun("readwrite",s=>s.delete(k))}catch(err){console.error(err)}}));
     g.append(i)});
