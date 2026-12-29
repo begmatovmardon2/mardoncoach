@@ -723,7 +723,8 @@ video:not([hidden]){display:block}
    else{const note=document.createElement("p");note.className="muted";note.textContent="Bu mashq uchun hali video biriktirilmagan.";panel.appendChild(note);}
    panel.appendChild(close);overlay.appendChild(panel);overlay.addEventListener("click",e=>{if(e.target===overlay)overlay.remove()});document.body.appendChild(overlay);
  }
- window.renderSharedExerciseAdmin=async function(){
+ window.openExerciseVideo=openExerciseVideo;window.readShortExerciseVideo=readShortExerciseVideo;
+window.renderSharedExerciseAdmin=async function(){
    const box=document.getElementById("adminSharedExerciseList");if(!box)return;
    box.textContent="Yuklanmoqda...";
    try{const items=await window.__firestoreGetSharedExercises();box.innerHTML="";
@@ -1075,15 +1076,7 @@ video:not([hidden]){display:block}
  </section>
 </main>
 <script>
-const names={
- planche:[
- ["Full Planche Push Ups","reps"],["One Leg Planche Push Ups","reps"],["Super Adv Tuck Planche Push Ups","reps"],["Adv Tuck Planche Push Ups","reps"],
- ["Full Planche Hold","hold"],["One Leg Planche Hold","hold"],["Super Adv Tuck Planche Hold","hold"],["Adv Tuck Planche Hold","hold"]],
- gym:[],
- front:[
- ["Full Front Lever Pull Ups","reps"],["One Leg Front Lever Pull Ups","reps"],["Super Adv Tuck Front Lever Pull Ups","reps"],["Adv Tuck Front Lever Pull Ups","reps"],
- ["Full Front Lever Hold","hold"],["One Leg Front Lever Hold","hold"],["Super Adv Tuck Front Lever Hold","hold"],["Adv Tuck Front Lever Hold","hold"]],
- weighted:[["Weighted Dips","weighted"],["Weighted Pull Ups","weighted"]]};
+const names={planche:[],gym:[],front:[],weighted:[]};
 const $=x=>document.getElementById(x);
 const dateISO=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
 function parseDateKey(dateStr){
@@ -3391,6 +3384,7 @@ onAuthStateChanged(auth, user => {
     b.onclick=function(){show(n)}; bar.appendChild(b); return b;
   });
   function show(n){panes.forEach(function(x,i){x.hidden=i!==n;tabs[i].style.background=i===n?"#2563eb":"#34465e"})}
+  tabs[1].style.display="none";
   box.appendChild(bar); panes.forEach(function(x){box.appendChild(x)});
   var search=document.createElement("input"); search.type="search"; search.placeholder="🔍 Nik yoki username bo‘yicha qidirish";
   users.before(search);
@@ -3455,14 +3449,16 @@ show(0);
 })();
 </script>
 <style>
-#trainingScreen>:not(#waAc),#exercisesScreen>:not(#waEx),#mainNavigation [data-page="myExercises"],[id^="gym"],option[value="gym"]{display:none!important}
+#trainingScreen>:not(#waAc):not(#waExtra),#exercisesScreen>:not(#waEx),#mainNavigation [data-page="myExercises"],[id^="gym"],option[value="gym"]{display:none!important}
 .wc{display:flex;width:100%;min-height:118px;margin:12px 0;padding:0;border:0;border-radius:20px;overflow:hidden;background:#fff;color:#1d1f23;text-align:left;cursor:pointer}
 .wc .im{width:34%;flex:none;background:#69666a center/cover;color:#fff;display:flex;align-items:center;justify-content:center;font:800 34px system-ui}
 .wc .tx{flex:1;padding:16px;min-width:0}.wc b{display:block;font:700 21px system-ui}.wc small{display:block;margin-top:10px;font:14px system-ui}
 .pc{align-self:flex-start;margin:14px;width:44px;height:44px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font:12px system-ui;background:#616161}
 .lv{background:#fff;color:#1d1f23;border-radius:16px;margin:12px 0;overflow:hidden}.lv>div:first-child{display:flex;align-items:center;gap:14px;padding:0 4px 0 18px;cursor:pointer;font:700 17px system-ui}
 .tiles{display:flex;gap:10px;overflow-x:auto;background:#424242;padding:16px}.tile{flex:0 0 150px;background:#383838;color:#fff;border-radius:14px;padding:12px;text-align:center}
-.tile video{width:100%;border-radius:8px}.tile button{width:44px;margin:4px;padding:8px 0;border:0;border-radius:20px;background:#4fc3f7;color:#000;font-weight:800}
+.tile button.vbtn{width:100%;margin:0 0 8px;padding:10px 4px;background:transparent;color:#fff;font-weight:600}
+.xc{background:#111c32;color:#edf4ff;border:1px solid #293b58;border-radius:16px;padding:16px;margin:12px 0;text-align:center}
+.xin{display:block;width:100%;margin:10px 0;padding:12px}.xb{margin:4px;padding:11px 18px}.xb.gr{background:#24344c}.tile button{width:44px;margin:4px;padding:8px 0;border:0;border-radius:20px;background:#4fc3f7;color:#000;font-weight:800}
 #waAdmin{position:fixed;inset:0;z-index:100002;overflow:auto;padding:16px;background:#0b1626;color:#eef4ff}
 #waAdmin .in{display:block;width:100%;box-sizing:border-box;margin:6px 0 12px;padding:13px;border-radius:12px;border:1px solid #34465e;background:#101d30;color:#eef4ff;font-size:16px}
 #waAdmin .bt{width:100%;margin:6px 0;padding:14px;border:0;border-radius:14px;background:#7c4ddb;color:#fff;font-weight:700}#waAdmin .gr{background:#24344c}#waAdmin .red{background:#8d2f3b}
@@ -3491,9 +3487,9 @@ async function load(){
 }
 function tile(e,l,x){
   const t=h("div","tile"),src=videos[x.name.toLowerCase()],name=logName(e,l,x),today=current().sets.academy?.[name]||0;
-  if(src){const v=h("video");v.src=src;v.controls=true;v.muted=true;v.playsInline=true;v.preload="metadata";t.append(v)}
   const set=d=>{const day=current();(day.sets.academy||={})[name]=Math.max(0,today+d);save();draw()};
-  t.append(h("p","",x.name),h("div","",x.goal||""),h("b","","Bugun: "+today+" set"),h("br"),h("button","","−",()=>set(-1)),h("button","","+",()=>set(1)));
+  const title=h("button","vbtn",(src?"▶ ":"")+x.name,()=>openExerciseVideo(x.name,src||""));
+  t.append(title,h("div","",x.goal||""),h("b","","Bugun: "+today+" set"),h("br"),h("button","","−",()=>set(-1)),h("button","","+",()=>set(1)));
   return t;
 }
 function level(e,l,num){
@@ -3504,7 +3500,49 @@ function level(e,l,num){
   if(open&&openLv===key(e,l)){const row=h("div","tiles");items.forEach(x=>row.append(tile(e,l,x)));if(!items.length)row.append(h("div","tile","Hali mashq qo‘shilmagan."));card.append(row)}
   return card;
 }
+async function saveVideo(name,file,start){
+  const videoData=await readShortExerciseVideo(file,start);
+  if(!videoData)throw new Error("Video tayyorlanmadi");
+  await window.__firestoreSetSharedExerciseVideo({section:"workout",group:"planche",category:"",name,type:"reps",videoData});
+  videos[name.toLowerCase()]=videoData;
+}
+// ---- dam olish timeri va qo‘shimcha mashq ----
+let rest=180,left=180,end=0,tick=null,paused=false,extraPick="";
+const clock=()=>String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0");
+function extraBox(){
+  const root=box("waExtra","trainingScreen");if(!root)return;
+  if(!tick&&!paused)rest=left=Number(prof().rest)||180;
+  const tm=h("div","card timerbox"),info=h("div"),dur=h("select"),lab=h("label","timer-duration-control","Dam vaqti");
+  info.append(h("div","muted","Setlar orasidagi dam"),h("div","timer",clock()));
+  for(let m=1;m<=10;m++)dur.add(new Option(m+" daqiqa",m*60));dur.value=rest;lab.append(dur);
+  const stop=()=>{clearInterval(tick);tick=null};
+  const go=h("button","",tick?"Pauza":paused?"Davom ettirish":left<=0?"Qayta boshlash":"Boshlash",()=>{
+    if(tick){stop();paused=true;extraBox();return}
+    if(left<=0)left=rest;paused=false;end=Date.now()+left*1000;
+    tick=setInterval(()=>{left=Math.max(0,Math.ceil((end-Date.now())/1000));const f=document.querySelector("#waExtra .timer");if(f)f.textContent=clock();
+      if(!left){stop();extraBox();navigator.vibrate?.([400,200,400]);setTimeout(()=>alert("Dam tugadi!"),50)}},250);
+    extraBox()});
+  dur.onchange=()=>{stop();paused=false;rest=left=+dur.value;const p=prof();p.rest=rest;localStorage.setItem(profileKey,JSON.stringify(p));const r=document.getElementById("restSel");if(r)r.value=rest;extraBox()};
+  tm.append(info,go,h("button","secondary","Qayta",()=>{stop();paused=false;left=rest;extraBox()}),lab);
+  const ex=h("div","xc"),mine=prof().extraExercises||[],open=[];
+  data?.els.forEach(s=>s.levels.forEach(l=>{if(access.includes(key(s,l)))s.ex.filter(x=>x.level===l).forEach(x=>open.push(x.name))}));
+  const all=[...new Set([...open,...mine])];
+  if(!all.includes(extraPick))extraPick=all[0]||"";
+  ex.append(h("h3","","Qo‘shimcha mashq"));
+  if(all.length){
+    const sel=h("select","xin");all.forEach(n=>sel.add(new Option(n,n)));sel.value=extraPick;sel.onchange=()=>{extraPick=sel.value;extraBox()};
+    const log="Qo‘shimcha · "+extraPick,today=current().sets.academy?.[log]||0;
+    const set=d=>{const day=current();(day.sets.academy||={})[log]=Math.max(0,today+d);save();extraBox()};
+    ex.append(sel,h("p","","Bugun: "+today+" set"),h("button","xb gr","− set",()=>set(-1)),h("button","xb","+ set",()=>set(1)));
+    const src=videos[extraPick.toLowerCase()];
+    if(src)ex.append(h("button","xb gr","▶ Videoni ko‘rish",()=>openExerciseVideo(extraPick,src)));
+  }
+  const add=h("input","xin");add.placeholder="Yangi mashq nomi";add.maxLength=48;
+  ex.append(add,h("button","xb","+ Ro‘yxatga qo‘shish",()=>{const n=add.value.trim();if(!n)return;const p=prof();p.extraExercises=[...new Set([...(p.extraExercises||[]),n])];localStorage.setItem(profileKey,JSON.stringify(p));extraPick=n;extraBox()}));
+  root.append(tm,ex);
+}
 function draw(){
+  extraBox();
   const root=box("waAc","trainingScreen"),list=box("waEx","exercisesScreen");if(!root||!list)return;
   if(!data){root.append(h("p","","Yuklanmoqda… internetni tekshiring."));return}
   const e=data.els.find(x=>x.id===sel);
@@ -3546,8 +3584,10 @@ function admin(){
     card("Qayerga qo‘shiladi?");chooseSection();al=Math.min(al,e.levels.length-1);
     select("Level",e.levels.map((l,i)=>[i,"Level "+(i+1)]),al,v=>al=+v);const l=e.levels[al];
     card("Yangi mashq");const n=field("Mashq nomi","Tuck planche"),sets=field("Setlar soni","3","number"),reps=field("Takror yoki vaqt","10 s / 8x");
-    btn("+ Mashqni saqlash",async()=>{if(!n.value.trim())return;const c=Number(sets.value)||3;e.ex.push({level:l,name:n.value.trim(),sets:c,goal:c+" set × "+(reps.value.trim()||"max")});await commit()});
-    card("Shu leveldagi mashqlar");e.ex.filter(x=>x.level===l).forEach(x=>btn("🗑 "+x.name+" · "+(x.goal||""),async()=>{if(!confirm(x.name+" o‘chirilsinmi?"))return;e.ex.splice(e.ex.indexOf(x),1);await commit()},"gr"));
+    const vf=field("Video (ixtiyoriy, 3 soniya qirqib olinadi)","","file");vf.accept="video/*";
+    const vs=field("Video boshlanish vaqti (soniya)","0","number");
+    btn("+ Mashqni saqlash",async()=>{if(!n.value.trim())return;const c=Number(sets.value)||3;if(vf.files[0])await saveVideo(n.value.trim(),vf.files[0],vs.value);e.ex.push({level:l,name:n.value.trim(),sets:c,goal:c+" set × "+(reps.value.trim()||"max")});await commit()});
+    card("Shu leveldagi mashqlar");e.ex.filter(x=>x.level===l).forEach(x=>{const f=field("🎬 "+x.name+" uchun video","","file");f.accept="video/*";f.onchange=async()=>{try{if(!f.files[0])return;f.disabled=true;await saveVideo(x.name,f.files[0],vs.value);alert("Video saqlandi.");draw()}catch(err){alert("Saqlanmadi: "+err.message)}finally{f.disabled=false}};btn("🗑 "+x.name+" · "+(x.goal||""),async()=>{if(!confirm(x.name+" o‘chirilsinmi?"))return;e.ex.splice(e.ex.indexOf(x),1);await commit()},"gr")});
   }else if(tab==="sec"){
     card("Yangi bo‘lim");const n=field("Bo‘lim nomi","Human flag");btn("+ Bo‘lim qo‘shish",async()=>{if(!n.value.trim())return;const x=section("e"+Date.now(),n.value.trim());data.els.push(x);ae=x.id;await commit()});
     if(!e)return;
