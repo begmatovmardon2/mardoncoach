@@ -673,22 +673,24 @@ video:not([hidden]){display:block}
    if(currentUser&&currentUser!=="__locked__")setTimeout(()=>window.renderSharedExerciseCatalog?.(),500);
  });
  function escExercise(v){return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
- window.__checkExerciseVideo=f=>new Promise(res=>{
-    const v=document.createElement("video"),url=URL.createObjectURL(f);
-    const done=msg=>{URL.revokeObjectURL(url);if(msg)alert(msg);res(msg?null:f)};
-    v.preload="metadata";
-    v.onloadedmetadata=()=>done(Number.isFinite(v.duration)&&v.duration>61?"Video 1 daqiqadan uzun bo‘lmasin.":f.size>200*1024*1024?"Video hajmi 200 MB dan oshmasin.":"");
-    v.onerror=()=>done("Video ochilmadi.");
-    v.src=url;
-  });
-  async function readShortExerciseVideo(file,startSeconds=0,maxKB=400){
+ // personal videos: up to 5 s is kept as is, longer is trimmed to the first 5 s
+  window.__checkExerciseVideo=async f=>{
+    const url=URL.createObjectURL(f),v=document.createElement("video");
+    const duration=await new Promise(res=>{v.preload="metadata";v.onloadedmetadata=()=>res(v.duration);v.onerror=()=>res(-1);v.src=url;});
+    URL.revokeObjectURL(url);
+    if(duration<0){alert("Video ochilmadi.");return null;}
+    if(duration<=5.5&&f.size<=50*1024*1024)return f;
+    if(duration<=5.5){alert("Video hajmi 50 MB dan oshmasin.");return null;}
+    return readShortExerciseVideo(f,0,8192,5);
+  };
+  async function readShortExerciseVideo(file,startSeconds=0,maxKB=400,seconds=3){
    if(!file)return "";
    if(!file.type.startsWith("video/")){alert("Video faylini tanlang.");return null;}
    const start=Math.max(0,Number(startSeconds)||0),url=URL.createObjectURL(file);
    try{
      const video=document.createElement("video");video.preload="auto";video.muted=true;video.playsInline=true;video.src=url;
      await new Promise((resolve,reject)=>{video.onloadedmetadata=resolve;video.onerror=()=>reject(new Error("Videoni ochib bo‘lmadi."));});
-     if(!Number.isFinite(video.duration)||video.duration<3||start+3>video.duration+0.02){alert("Tanlangan joydan 3 soniya olish uchun boshlanish vaqtini 0 dan "+Math.max(0,video.duration-3).toFixed(1)+" soniyagacha kiriting.");return null;}
+     if(!Number.isFinite(video.duration)||video.duration<seconds||start+seconds>video.duration+0.02){alert("Tanlangan joydan 3 soniya olish uchun boshlanish vaqtini 0 dan "+Math.max(0,video.duration-3).toFixed(1)+" soniyagacha kiriting.");return null;}
      if(!window.MediaRecorder){alert("Bu brauzer videoni qirqishni qo‘llab-quvvatlamaydi. Chrome brauzerida urinib ko‘ring.");return null;}
      video.currentTime=start;
      await new Promise((resolve,reject)=>{video.onseeked=resolve;video.onerror=reject;});
@@ -704,7 +706,7 @@ video:not([hidden]){display:block}
      const chunks=[];recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
      const finished=new Promise((resolve,reject)=>{recorder.onstop=()=>resolve(new Blob(chunks,{type:recorder.mimeType||"video/webm"}));recorder.onerror=()=>reject(new Error("Videoni qirqishda xatolik."));});
      video.loop=true;await video.play();await new Promise(r=>{recorder.onstart=r;recorder.start();});
-     await new Promise(resolve=>setTimeout(resolve,3300));
+     await new Promise(resolve=>setTimeout(resolve,seconds*1000+300));
      if(recorder.state!="inactive")recorder.stop();
      const blob=await finished;if(drawFrame)cancelAnimationFrame(drawFrame);stream.getTracks().forEach(t=>t.stop());video.pause();
      if(blob.size>maxKB*1024){alert("Qirqilgan video "+maxKB+" KB dan katta chiqdi. Pastroq sifatli yoki kichikroq video tanlang.");return null;}
@@ -1039,7 +1041,7 @@ video:not([hidden]){display:block}
     <label id="newCategoryWrap" hidden>Yangi kategoriya nomi<input id="newCategoryName" type="text" maxlength="30" placeholder="Masalan: Maltese yoki Chest"></label>
     <label id="newCategoryGroupWrap" hidden>Workout yo‘nalishi<select id="newCategoryGroup"><option value="planche">Planche</option><option value="front">Front Lever</option></select></label>
     <label>Mashq turi<select id="customExerciseType"><option value="reps">Reps — record hisoblanadi</option><option value="hold">Hold — record hisoblanmaydi</option></select></label>
-     <label>Video, 1 daqiqagacha (ixtiyoriy, faqat shu telefonda)<input id="customExerciseVideo" type="file" accept="video/*"></label>
+     <label>Video, 5 soniya (ixtiyoriy, faqat shu telefonda)<input id="customExerciseVideo" type="file" accept="video/*"></label>
    </div>
    <div class="custom-exercise-actions"><button id="createCustomExercise" type="button">＋ Mashqni qo‘shish</button><select id="deleteExerciseSelect" aria-label="O‘chiriladigan mashqni tanlang"><option value="">O‘chiriladigan mashqni tanlang</option></select><button id="deleteSelectedExercise" class="delete-exercise-btn" type="button">🗑 Mashqni o‘chirish</button></div>
    <div class="custom-exercise-actions"><select id="deleteCategorySelect" aria-label="O‘chiriladigan kategoriyani tanlang"><option value="">O‘chiriladigan kategoriyani tanlang</option></select><button id="deleteSelectedCategory" class="delete-exercise-btn" type="button">🗑 Kategoriyani va ichidagi mashqlarni o‘chirish</button></div>
