@@ -385,6 +385,10 @@ video:not([hidden]){display:block}
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-title" content="WaWorkout">
+<style>/* lighter effects for smoother scrolling */
+*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
+*{animation-iteration-count:1!important}
+</style>
 </head>
 <body>
 
@@ -2604,7 +2608,7 @@ FREE|BEPUL|FREE|БЕСПЛАТНО
  window.setTrackerLanguage=function(v){if(!['uz','en','ru'].includes(v))return;current=v;try{localStorage.setItem(STORE,v)}catch(e){}document.documentElement.lang=v;if(typeof window.render==='function')window.render();if(typeof window.calendar==='function'&&document.getElementById('month').value)window.calendar();translate();};
  function init(){try{const v=localStorage.getItem(STORE);if(['uz','en','ru'].includes(v))current=v}catch(e){}
   ['loginLanguage','appLanguage'].forEach(id=>{const e=document.getElementById(id);if(e)e.addEventListener('change',()=>window.setTrackerLanguage(e.value));});
-  translate();let queued=false;new MutationObserver(()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;translate();});}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label','title','alt']});
+  translate();let queued=false;new MutationObserver(()=>{if(queued)return;queued=true;setTimeout(()=>{queued=false;translate();},200);}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label','title','alt']});
   const A=window.alert,C=window.confirm,Q=window.prompt;const many=m=>String(m).split('\n').map(trText).join('\n');
   window.alert=m=>A.call(window,many(m));window.confirm=m=>C.call(window,many(m));window.prompt=(m,d)=>Q.call(window,many(m),d);
   const F=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(t,...r){return F.call(this,trText(t),...r)};
