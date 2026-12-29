@@ -2299,7 +2299,7 @@ const themes=[["Tungi ko‘k","#080f20","#142139","#4f8cff"],["Qora","#000000","
 const colors=[["Moviy","#4f8cff"],["Binafsha","#8b5cf6"],["Yashil","#16a34a"],["Qizil","#e11d48"],["To‘q sariq","#ea580c"],["Havorang","#0891b2"],["Champagne","#c9a86a"],["Pushti","#db2777"],["Oq","#e2e8f0"],["Kulrang","#94a3b8"],["Zumrad","#10b981"],["Indigo","#6366f1"]];
 const mottos=[["Har bir set","maqsad sari qadam."],["Bugungi mehnat","ertangi kuch."],["Og‘riq o‘tadi","natija qoladi."],["Kecha qilganingdan","bugun bittaga ko‘p qil."],["Intizom","kayfiyatdan kuchli."],["Sekin bo‘lsa ham","to‘xtama."],["Tanang qila oladi","ongingni ishontir."],["Bahona emas","bitta set."],["Kuch sovg‘a emas","u mashqda yig‘iladi."],["Raqibing bitta","kechagi o‘zing."],["Harakatda baraka","natijada mehnat izi."],["Maqsadni unutma","har kuni oldinga yur."],["Bugun boshlagin","ertaga kech bo‘lmasin."],["Kichik qadamlar","katta natijalar."],["Chegara yo‘q","faqat sabr va mehnat."],["O‘zingga ishon","rejangga amal qil."],["G‘alaba avval","ongda boshlanadi."],["Kuchli bo‘l","kamtar qol."],["Bir kun emas","har kuni mehnat."],["Natija kutma","uni yarat."]];
 function applyStyle(){let p=prof(),[,bg,card]=themes[p.theme||0],ac=colors[p.color||0][1],m=mottos[p.motto||0];
-$("themeCss").textContent=`body,.hero{background:${bg}}:root{--accent-glow:${ac}}.card,.stats .card,.bmi-card{background:${card};border-color:${ac}55}.side,.recordbox,.metric-pair div{background:${bg};border-color:${ac}55}button,.recordrow button,.nav-btn.active,.save-profile,.brand-icon,.avatar{background:linear-gradient(135deg,${ac},color-mix(in srgb, ${ac} 72%, #ffffff))}button.secondary,.actions .secondary,.nav-btn{background:${card}}input,select,.side select,.recordrow input,.profile-form input,.section select,#month,#filter,#themeSel,#mottoSel,#restSel{background:${bg};border-color:${ac}77}.hero-title h2 em,.timer,.eyebrow,.bmi-number{color:${ac}}.app-nav{background:${bg}}.best-day-card{border-color:${ac}88!important}.best-day-icon{background:linear-gradient(135deg,#f4dfaa,#a77b39)!important}`;
+$("themeCss").textContent=`:root{--wa-bg:${bg};--wa-card:${card};--wa-ac:${ac}}body,.hero{background:${bg}}:root{--accent-glow:${ac}}.card,.stats .card,.bmi-card{background:${card};border-color:${ac}55}.side,.recordbox,.metric-pair div{background:${bg};border-color:${ac}55}button,.recordrow button,.nav-btn.active,.save-profile,.brand-icon,.avatar{background:linear-gradient(135deg,${ac},color-mix(in srgb, ${ac} 72%, #ffffff))}button.secondary,.actions .secondary,.nav-btn{background:${card}}input,select,.side select,.recordrow input,.profile-form input,.section select,#month,#filter,#themeSel,#mottoSel,#restSel{background:${bg};border-color:${ac}77}.hero-title h2 em,.timer,.eyebrow,.bmi-number{color:${ac}}.app-nav{background:${bg}}.best-day-card{border-color:${ac}88!important}.best-day-icon{background:linear-gradient(135deg,#f4dfaa,#a77b39)!important}`;
 document.querySelector(".hero-title h2").innerHTML=m[0]+" —<br><em>"+m[1]+"</em>"}
 $("themeSel").innerHTML=themes.map((t,i)=>`<option value="${i}">${t[0]}</option>`).join("");
 $("mottoSel").innerHTML=mottos.map((m,i)=>`<option value="${i}">${m.join(" — ")}</option>`).join("");
@@ -3464,6 +3464,20 @@ show(0);
 #waAdmin .in{display:block;width:100%;box-sizing:border-box;margin:6px 0 12px;padding:13px;border-radius:12px;border:1px solid #34465e;background:#101d30;color:#eef4ff;font-size:16px}
 #waAdmin .bt{width:100%;margin:6px 0;padding:14px;border:0;border-radius:14px;background:#7c4ddb;color:#fff;font-weight:700}#waAdmin .gr{background:#24344c}#waAdmin .red{background:#8d2f3b}
 #waAdmin .sec{background:#101d30;border-radius:18px;padding:14px;margin:14px 0}
+
+html{--wa-bg:#080f20;--wa-card:#142139;--wa-ac:#4f8cff}
+.wc,.lv,.tile,.xc{background:var(--wa-card)!important;color:#edf4ff!important;border:1px solid color-mix(in srgb,var(--wa-ac) 40%,transparent)!important}
+.wc .im{background-color:color-mix(in srgb,var(--wa-ac) 35%,var(--wa-card))}
+.tiles{background:transparent}
+.tile button.vbtn{background:transparent!important;color:#fff!important}
+.wset button,.xb{background:var(--wa-ac)!important;color:#fff!important}
+.xb.gr,.tile button.act{background:color-mix(in srgb,var(--wa-ac) 18%,var(--wa-card))!important;color:#fff!important}
+.tile button.act{width:100%;margin:4px 0;font-size:12px}.tile button.del{background:#8d2f3b!important}
+#waWin,#waPick{background:var(--wa-bg)!important}
+#waPick{position:fixed;inset:0;z-index:100003;overflow:auto;padding:16px;color:#edf4ff}#waPick video{width:100%;max-height:40vh;background:#000;border-radius:12px}#waPick .xb{display:block;width:100%;margin:8px 0}
+#waWin .timerbox button,#waWin .timerbox button.secondary{background:var(--wa-ac)!important;border-color:var(--wa-ac)!important;box-shadow:none!important}
+#waWin .timerbox select{border-color:var(--wa-ac)!important}
+#exerciseVideoViewer section{background:var(--wa-card)!important;border-color:var(--wa-ac)!important}#exerciseVideoViewer button{background:var(--wa-ac)!important}
 </style>
 <script>
 (function(){
@@ -3479,14 +3493,14 @@ const key=(e,l)=>e.id+"::"+l;
 const done=name=>Object.values(db||{}).reduce((t,d)=>t+(Number(d.sets?.academy?.[name])||0),0);
 const logName=(e,l,x)=>e.name+" · "+l+" · "+x.name;
 const progress=(e,levels)=>{const r=levels.flatMap(l=>e.ex.filter(x=>x.level===l).map(x=>Math.min(1,done(logName(e,l,x))/(x.sets||3))));return r.length?Math.round(r.reduce((a,b)=>a+b,0)/r.length*100):0};
-const circle=p=>{const n=h("span","pc",p+"%");n.style.background=`radial-gradient(#616161 58%,transparent 60%),conic-gradient(#4fc3f7 ${p}%,#616161 0)`;return n};
+const circle=p=>{const n=h("span","pc",p+"%");n.style.background=`radial-gradient(#616161 58%,transparent 60%),conic-gradient(var(--wa-ac,#4f8cff) ${p}%,#616161 0)`;return n};
 async function load(){
   try{await window.__firebaseReady;data=await window.__wa.get()||fresh();access=user()?await window.__wa.access(user()):[];
-    (await window.__firestoreGetSharedExercises().catch(()=>[])).forEach(x=>{if(x.videoData)videos[x.name.toLowerCase()]=x.videoData});
+    const shared=await window.__firestoreGetSharedExercises().catch(()=>null);if(shared)videos={};(shared||[]).forEach(x=>{if(x.videoData)videos[x.name.toLowerCase()]=x.videoData});
   }catch(err){console.error(err)}
-  draw();
+  draw();loadMyVids();
 }
-const I={"Qo‘shimcha trenirovka": ["Extra workout", "Дополнительная тренировка"], "Qo‘shimcha mashq qilish": ["Do an extra exercise", "Сделать дополнительное упражнение"], "Mening mashqlarim": ["My exercises", "Мои упражнения"], "Orqaga": ["Back", "Назад"], "Bo‘limlar": ["Sections", "Разделы"], "Level": ["Level", "Уровень"], "Bugun": ["Today", "Сегодня"], "set": ["sets", "подх."], "Hali mashq qo‘shilmagan.": ["No exercises yet.", "Упражнений пока нет."], "Setlar orasidagi dam": ["Rest between sets", "Отдых между подходами"], "Dam vaqti": ["Rest time", "Время отдыха"], "daqiqa": ["min", "мин"], "Boshlash": ["Start", "Старт"], "Pauza": ["Pause", "Пауза"], "Davom ettirish": ["Resume", "Продолжить"], "Qayta boshlash": ["Start again", "Начать заново"], "Qayta": ["Reset", "Сброс"], "Dam tugadi!": ["Rest is over!", "Отдых окончен!"], "Mashq nomi": ["Exercise name", "Название упражнения"], "Qo‘shish": ["Add", "Добавить"], "O‘chirish": ["Delete", "Удалить"], "o‘chirilsinmi?": ["— delete it?", "— удалить?"], "Ro‘yxat bo‘sh. “Mening mashqlarim”da mashq qo‘shing.": ["The list is empty. Add an exercise in “My exercises”.", "Список пуст. Добавьте упражнение в «Мои упражнения»."], "Videoni ko‘rish": ["Watch video", "Смотреть видео"], "Yuklanmoqda… internetni tekshiring.": ["Loading… check your internet.", "Загрузка… проверьте интернет."], "Mening Premium mashqlarim": ["My Premium exercises", "Мои Premium-упражнения"], "Hali ochilgan mashq yo‘q.": ["No unlocked exercises yet.", "Открытых упражнений пока нет."], "Bu level Premium. Sotib olish sahifasiga o‘tasizmi?": ["This level is Premium. Open the purchase page?", "Это Premium-уровень. Перейти на страницу покупки?"], "elementini qisqa muddatda professional o‘rganing": ["— learn this skill professionally in a short time", "— освойте этот элемент профессионально за короткий срок"], "Video tayyorlanmadi": ["The video could not be prepared", "Не удалось подготовить видео"], "Rasm ochilmadi": ["The image could not be opened", "Не удалось открыть изображение"], "WA Academy boshqaruvi": ["WA Academy management", "Управление WA Academy"], "WA Academy boshqaruvi: premium, mashq, bo‘lim": ["WA Academy management: premium, exercises, sections", "Управление WA Academy: премиум, упражнения, разделы"], "Saqlanmadi": ["Not saved", "Не сохранено"], "Yopish": ["Close", "Закрыть"], "Premium ochish": ["Unlock Premium", "Открыть Premium"], "Mashqlar": ["Exercises", "Упражнения"], "Bo‘lim va Level": ["Sections and levels", "Разделы и уровни"], "Bo‘lim": ["Section", "Раздел"], "1. Foydalanuvchini tanlang": ["1. Choose a user", "1. Выберите пользователя"], "Foydalanuvchi": ["User", "Пользователь"], "tanlang": ["choose", "выберите"], "2. Bo‘limni tanlang": ["2. Choose a section", "2. Выберите раздел"], "3. Level’larni belgilang": ["3. Select levels", "3. Отметьте уровни"], "Saqlash": ["Save", "Сохранить"], "uchun saqlandi.": ["— saved.", "— сохранено."], "Qayerga qo‘shiladi?": ["Where to add?", "Куда добавить?"], "Yangi mashq": ["New exercise", "Новое упражнение"], "Setlar soni": ["Number of sets", "Количество подходов"], "Takror yoki vaqt": ["Reps or time", "Повторы или время"], "Video (ixtiyoriy, 3 soniya qirqib olinadi)": ["Video (optional, trimmed to 3 seconds)", "Видео (необязательно, обрезается до 3 секунд)"], "Video boshlanish vaqti (soniya)": ["Video start time (seconds)", "Начало видео (секунды)"], "Mashqni saqlash": ["Save exercise", "Сохранить упражнение"], "Shu leveldagi mashqlar": ["Exercises in this level", "Упражнения этого уровня"], "uchun video": ["— video", "— видео"], "Video saqlandi.": ["Video saved.", "Видео сохранено."], "Yangi bo‘lim": ["New section", "Новый раздел"], "Bo‘lim nomi": ["Section name", "Название раздела"], "Bo‘lim qo‘shish": ["Add section", "Добавить раздел"], "Bo‘limni tahrirlash": ["Edit section", "Редактировать раздел"], "Tavsif": ["Description", "Описание"], "Rasm (ixtiyoriy)": ["Image (optional)", "Картинка (необязательно)"], "Level qo‘shish": ["Add level", "Добавить уровень"], "Bo‘limni o‘chirish": ["Delete section", "Удалить раздел"], "butunlay o‘chirilsinmi?": ["— delete permanently?", "— удалить навсегда?"], "Bunday foydalanuvchi yo‘q.": ["No such user.", "Такого пользователя нет."]};
+const I={"Qo‘shimcha trenirovka": ["Extra workout", "Дополнительная тренировка"], "Qo‘shimcha mashq qilish": ["Do an extra exercise", "Сделать дополнительное упражнение"], "Mening mashqlarim": ["My exercises", "Мои упражнения"], "Orqaga": ["Back", "Назад"], "Bo‘limlar": ["Sections", "Разделы"], "Level": ["Level", "Уровень"], "Bugun": ["Today", "Сегодня"], "set": ["sets", "подх."], "Hali mashq qo‘shilmagan.": ["No exercises yet.", "Упражнений пока нет."], "Setlar orasidagi dam": ["Rest between sets", "Отдых между подходами"], "Dam vaqti": ["Rest time", "Время отдыха"], "daqiqa": ["min", "мин"], "Boshlash": ["Start", "Старт"], "Pauza": ["Pause", "Пауза"], "Davom ettirish": ["Resume", "Продолжить"], "Qayta boshlash": ["Start again", "Начать заново"], "Qayta": ["Reset", "Сброс"], "Dam tugadi!": ["Rest is over!", "Отдых окончен!"], "Mashq nomi": ["Exercise name", "Название упражнения"], "Qo‘shish": ["Add", "Добавить"], "O‘chirish": ["Delete", "Удалить"], "o‘chirilsinmi?": ["— delete it?", "— удалить?"], "Ro‘yxat bo‘sh. “Mening mashqlarim”da mashq qo‘shing.": ["The list is empty. Add an exercise in “My exercises”.", "Список пуст. Добавьте упражнение в «Мои упражнения»."], "Videoni ko‘rish": ["Watch video", "Смотреть видео"], "Yuklanmoqda… internetni tekshiring.": ["Loading… check your internet.", "Загрузка… проверьте интернет."], "Mening Premium mashqlarim": ["My Premium exercises", "Мои Premium-упражнения"], "Hali ochilgan mashq yo‘q.": ["No unlocked exercises yet.", "Открытых упражнений пока нет."], "Bu level Premium. Sotib olish sahifasiga o‘tasizmi?": ["This level is Premium. Open the purchase page?", "Это Premium-уровень. Перейти на страницу покупки?"], "elementini qisqa muddatda professional o‘rganing": ["— learn this skill professionally in a short time", "— освойте этот элемент профессионально за короткий срок"], "Video tayyorlanmadi": ["The video could not be prepared", "Не удалось подготовить видео"], "Rasm ochilmadi": ["The image could not be opened", "Не удалось открыть изображение"], "WA Academy boshqaruvi": ["WA Academy management", "Управление WA Academy"], "WA Academy boshqaruvi: premium, mashq, bo‘lim": ["WA Academy management: premium, exercises, sections", "Управление WA Academy: премиум, упражнения, разделы"], "Saqlanmadi": ["Not saved", "Не сохранено"], "Yopish": ["Close", "Закрыть"], "Premium ochish": ["Unlock Premium", "Открыть Premium"], "Mashqlar": ["Exercises", "Упражнения"], "Bo‘lim va Level": ["Sections and levels", "Разделы и уровни"], "Bo‘lim": ["Section", "Раздел"], "1. Foydalanuvchini tanlang": ["1. Choose a user", "1. Выберите пользователя"], "Foydalanuvchi": ["User", "Пользователь"], "tanlang": ["choose", "выберите"], "2. Bo‘limni tanlang": ["2. Choose a section", "2. Выберите раздел"], "3. Level’larni belgilang": ["3. Select levels", "3. Отметьте уровни"], "Saqlash": ["Save", "Сохранить"], "uchun saqlandi.": ["— saved.", "— сохранено."], "Qayerga qo‘shiladi?": ["Where to add?", "Куда добавить?"], "Yangi mashq": ["New exercise", "Новое упражнение"], "Setlar soni": ["Number of sets", "Количество подходов"], "Takror yoki vaqt": ["Reps or time", "Повторы или время"], "Video (ixtiyoriy, 3 soniya qirqib olinadi)": ["Video (optional, trimmed to 3 seconds)", "Видео (необязательно, обрезается до 3 секунд)"], "Video boshlanish vaqti (soniya)": ["Video start time (seconds)", "Начало видео (секунды)"], "Mashqni saqlash": ["Save exercise", "Сохранить упражнение"], "Shu leveldagi mashqlar": ["Exercises in this level", "Упражнения этого уровня"], "uchun video": ["— video", "— видео"], "Video saqlandi.": ["Video saved.", "Видео сохранено."], "Yangi bo‘lim": ["New section", "Новый раздел"], "Bo‘lim nomi": ["Section name", "Название раздела"], "Bo‘lim qo‘shish": ["Add section", "Добавить раздел"], "Bo‘limni tahrirlash": ["Edit section", "Редактировать раздел"], "Tavsif": ["Description", "Описание"], "Rasm (ixtiyoriy)": ["Image (optional)", "Картинка (необязательно)"], "Level qo‘shish": ["Add level", "Добавить уровень"], "Bo‘limni o‘chirish": ["Delete section", "Удалить раздел"], "butunlay o‘chirilsinmi?": ["— delete permanently?", "— удалить навсегда?"], "Bunday foydalanuvchi yo‘q.": ["No such user.", "Такого пользователя нет."], "Qo‘shimcha mashg‘ulot": ["Extra training", "Дополнительная тренировка"], "O‘zingiz qo‘shgan mashqlar": ["Exercises you added", "Добавленные вами упражнения"], "Mashq qo‘shish": ["Add exercise", "Добавить упражнение"], "Ro‘yxat bo‘sh.": ["The list is empty.", "Список пуст."], "Video qo‘yish": ["Add video", "Добавить видео"], "Videoni o‘chirish": ["Delete video", "Удалить видео"], "Video o‘chirilsinmi?": ["Delete the video?", "Удалить видео?"], "Video faqat shu qurilmada saqlanadi.": ["The video is saved on this device only.", "Видео сохраняется только на этом устройстве."], "Video barcha foydalanuvchilarga ko‘rinadi.": ["All users will see the video.", "Видео увидят все пользователи."], "Video tanlang": ["Choose a video", "Выберите видео"], "Qaysi soniyadan kesilsin? (3 soniya olinadi)": ["Cut from which second? (3 seconds are taken)", "С какой секунды вырезать? (берутся 3 секунды)"], "Videoda turgan joyni olish": ["Use the current video position", "Взять текущий момент видео"], "Kesib saqlash": ["Cut and save", "Вырезать и сохранить"], "Kesilmoqda… kuting.": ["Cutting… please wait.", "Обрезка… подождите."], "Bekor qilish": ["Cancel", "Отмена"], "Qidirish": ["Search", "Поиск"], "Barcha bo‘limlar": ["All sections", "Все разделы"], "Barcha darajalar": ["All levels", "Все уровни"], "Hech narsa topilmadi.": ["Nothing found.", "Ничего не найдено."]};
 const t=u=>{const i={en:0,ru:1}[document.documentElement.lang];return i===undefined?u:(I[u]?.[i]??u)};
 async function saveVideo(name,file,start){
   const videoData=await readShortExerciseVideo(file,start);
@@ -3524,24 +3538,51 @@ function counter(log){
   return row;
 }
 function openMine(){win=null;draw();document.querySelector('#mainNavigation [data-page="myExercises"]')?.click();window.scrollTo(0,0)}
-function extraCard(title){
-  const ex=h("div","xc"),open=[];
-  data?.els.forEach(s=>s.levels.forEach(l=>{if(access.includes(key(s,l)))s.ex.filter(x=>x.level===l).forEach(x=>open.push(x.name))}));
-  const all=[...new Set([...mine(),...open])];
-  if(!all.includes(extraPick))extraPick=all[0]||"";
-  ex.append(h("h3","",t(title)));
-  if(all.length){
-    const sel=h("select","xin");all.forEach(n=>sel.add(new Option(n,n)));sel.value=extraPick;sel.onchange=()=>{extraPick=sel.value;draw()};
-    ex.append(sel,counter("Qo‘shimcha · "+extraPick));
-    const src=videos[extraPick.toLowerCase()];
-    if(src)ex.append(btn2("xb gr","▶ "+t("Videoni ko‘rish"),()=>openExerciseVideo(extraPick,src)));
-  }else ex.append(h("p","",t("Ro‘yxat bo‘sh. “Mening mashqlarim”da mashq qo‘shing.")));
-  ex.append(btn2("xb gr",t("Mening mashqlarim")+" ＋",openMine));
-  return ex;
+// ---- shaxsiy videolar: faqat shu qurilmada ----
+let myVids={},vidDB;
+const vidKey=n=>user()+"::"+n.toLowerCase();
+const vidRun=async(mode,work)=>{
+  vidDB=vidDB||new Promise((res,rej)=>{const r=indexedDB.open("wa_my_videos",1);r.onupgradeneeded=()=>r.result.createObjectStore("v");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+  const d=await vidDB;
+  return new Promise((res,rej)=>{const tx=d.transaction("v",mode),req=work(tx.objectStore("v"));tx.oncomplete=()=>res(req.result);tx.onerror=tx.onabort=()=>rej(tx.error)});
+};
+async function loadMyVids(){
+  try{const found={};for(const n of mine()){const v=await vidRun("readonly",s=>s.get(vidKey(n)));if(v)found[vidKey(n)]=v}myVids=found;draw()}catch(err){console.error(err)}
+}
+function pickVideo(name,note,save){
+  const o=h("div");o.id="waPick";const p=h("section","xc"),file=h("input","xin"),v=h("video"),start=h("input","xin"),msg=h("p","",t(note));
+  file.type="file";file.accept="video/*";start.type="number";start.min="0";start.step="0.1";start.value="0";v.controls=true;v.muted=true;v.playsInline=true;v.hidden=true;
+  let url="";const close=()=>{if(url)URL.revokeObjectURL(url);o.remove()};
+  file.onchange=()=>{if(url)URL.revokeObjectURL(url);if(!file.files[0])return;url=URL.createObjectURL(file.files[0]);v.src=url;v.hidden=false};
+  start.onchange=()=>{v.currentTime=Number(start.value)||0};
+  const ok=btn2("xb",t("Kesib saqlash"),async()=>{
+    if(!file.files[0]){alert(t("Video tanlang"));return}
+    ok.disabled=true;v.pause();msg.textContent=t("Kesilmoqda… kuting.");
+    try{const data=await readShortExerciseVideo(file.files[0],start.value);if(data){await save(data);close();draw();if(document.getElementById("waAdmin"))admin();return}}
+    catch(err){alert(t("Saqlanmadi")+": "+err.message)}
+    ok.disabled=false;msg.textContent=t(note)});
+  const lab=h("label","",t("Qaysi soniyadan kesilsin? (3 soniya olinadi)"));lab.append(start);
+  p.append(h("h3","",name),msg,file,v,lab,btn2("xb gr",t("Videoda turgan joyni olish"),()=>{v.pause();start.value=v.currentTime.toFixed(1)}),ok,btn2("xb gr",t("Bekor qilish"),close));
+  o.append(p);document.body.append(o);
+}
+async function setShared(name,videoData){
+  await window.__firestoreSetSharedExerciseVideo({section:"workout",group:"planche",category:"",name,type:"reps",videoData});
+  if(videoData)videos[name.toLowerCase()]=videoData;else delete videos[name.toLowerCase()];
+}
+const nameBtn=(name,src)=>btn2("vbtn",(src?"▶ ":"")+name,()=>openExerciseVideo(name,src||""));
+function extraBlock(){
+  const b=h("div","xc"),g=h("div","wgrid");
+  mine().forEach(n=>{const c=h("div","tile");c.append(nameBtn(n,myVids[vidKey(n)]),counter("Qo‘shimcha · "+n));g.append(c)});
+  b.append(h("h3","",t("Qo‘shimcha mashg‘ulot")),mine().length?g:h("p","",t("Ro‘yxat bo‘sh.")),btn2("xb","＋ "+t("Mashq qo‘shish"),openMine));
+  return b;
+}
+function extraSection(){
+  const c=btn2("wc","",()=>{win={extra:true};draw();document.getElementById("waWin").scrollTop=0}),tx=h("span","tx");
+  c.textContent="";tx.append(h("b","",t("Qo‘shimcha mashg‘ulot")),h("small","",t("O‘zingiz qo‘shgan mashqlar")));c.append(h("span","im","＋"),tx);return c;
 }
 function tile(e,l,x){
-  const c=h("div","tile"),src=videos[x.name.toLowerCase()];
-  c.append(btn2("vbtn",(src?"▶ ":"")+x.name,()=>openExerciseVideo(x.name,src||"")),h("small","",x.goal||""),counter(logName(e,l,x)));
+  const c=h("div","tile");
+  c.append(nameBtn(x.name,videos[x.name.toLowerCase()]),h("small","",x.goal||""),counter(logName(e,l,x)));
   return c;
 }
 function grid(e,l){
@@ -3559,25 +3600,48 @@ function level(e,l,num){
 }
 function levelWindow(){
   let w=document.getElementById("waWin");if(!w){w=h("div");w.id="waWin";document.body.append(w)}
-  const y=w.scrollTop,e=win&&data?.els.find(x=>x.id===win.id);
-  w.textContent="";w.hidden=!e;document.body.style.overflow=e?"hidden":"";
-  if(!e)return;
-  w.append(btn2("xb","← "+t("Orqaga"),()=>{win=null;draw()}),h("h2","",e.name+" · "+t("Level")+" "+win.num),grid(e,win.l),timerCard(),extraCard("Qo‘shimcha mashq qilish"));
+  const y=w.scrollTop,e=win&&data?.els.find(x=>x.id===win.id),show=!!(e||win?.extra);
+  w.textContent="";w.hidden=!show;document.body.style.overflow=show?"hidden":"";
+  if(!show)return;
+  w.append(btn2("xb","← "+t("Orqaga"),()=>{win=null;draw()}));
+  if(e)w.append(h("h2","",e.name+" · "+t("Level")+" "+win.num),grid(e,win.l));
+  w.append(timerCard(),extraBlock());
   w.scrollTop=y;
 }
 function minePage(){
   const root=box("waMine","myExercisesScreen");if(!root)return;
   const c=h("div","xc"),add=h("input","xin");add.placeholder=t("Mashq nomi");add.maxLength=48;
-  c.append(h("h3","",t("Mening mashqlarim")),add,btn2("xb","＋ "+t("Qo‘shish"),()=>{const n=add.value.trim();if(!n)return;saveMine([...new Set([...mine(),n])]);extraPick=n;draw()}));
+  c.append(h("h3","",t("Mening mashqlarim")),h("p","",t("Video faqat shu qurilmada saqlanadi.")),add,btn2("xb","＋ "+t("Qo‘shish"),()=>{const n=add.value.trim();if(!n)return;if(!mine().some(v=>v.toLowerCase()===n.toLowerCase()))saveMine([...mine(),n]);draw();loadMyVids()}));
   const g=h("div","wgrid");
-  mine().forEach(n=>{const i=h("div","tile"),src=videos[n.toLowerCase()];
-    i.append(btn2("vbtn",(src?"▶ ":"")+n,()=>openExerciseVideo(n,src||"")),counter("Qo‘shimcha · "+n),btn2("vbtn del","🗑 "+t("O‘chirish"),()=>{if(confirm(n+" "+t("o‘chirilsinmi?"))){saveMine(mine().filter(v=>v!==n));draw()}}));g.append(i)});
+  mine().forEach(n=>{const i=h("div","tile"),k=vidKey(n),src=myVids[k];
+    i.append(nameBtn(n,src),btn2("act","🎬 "+t("Video qo‘yish"),()=>pickVideo(n,"Video faqat shu qurilmada saqlanadi.",async data=>{await vidRun("readwrite",s=>s.put(data,k));myVids[k]=data})));
+    if(src)i.append(btn2("act","✕ "+t("Videoni o‘chirish"),async()=>{if(!confirm(t("Video o‘chirilsinmi?")))return;await vidRun("readwrite",s=>s.delete(k));delete myVids[k];draw()}));
+    i.append(btn2("act del","🗑 "+t("O‘chirish"),async()=>{if(!confirm(n+" "+t("o‘chirilsinmi?")))return;saveMine(mine().filter(v=>v!==n));delete myVids[k];draw();try{await vidRun("readwrite",s=>s.delete(k))}catch(err){console.error(err)}}));
+    g.append(i)});
   c.append(g);root.append(c);
+}
+// ---- Mashqlar oynasi: qidiruv va filtr ----
+let q="",fs="",fl="";
+function library(list){
+  const search=h("input","xin"),sec=h("select","xin"),lv=h("select","xin"),out=h("div"),bar=h("div","wgrid");
+  search.type="search";search.placeholder="🔍 "+t("Qidirish");search.value=q;
+  sec.add(new Option(t("Barcha bo‘limlar"),""));data.els.forEach(x=>sec.add(new Option(x.name,x.id)));sec.value=fs;
+  lv.add(new Option(t("Barcha darajalar"),""));
+  for(let i=1;i<=Math.max(0,...data.els.map(x=>x.levels.length));i++)lv.add(new Option(t("Level")+" "+i,i));lv.value=fl;
+  const show=()=>{out.textContent="";const word=q.trim().toLowerCase();let count=0;
+    data.els.forEach(x=>x.levels.forEach((l,i)=>{
+      if(!access.includes(key(x,l))||(fs&&x.id!==fs)||(fl&&String(i+1)!==fl))return;
+      const items=x.ex.filter(v=>v.level===l&&v.name.toLowerCase().includes(word));if(!items.length)return;count++;
+      const g=h("div","wgrid");items.forEach(v=>{const c=h("div","tile");c.append(nameBtn(v.name,videos[v.name.toLowerCase()]));g.append(c)});
+      out.append(h("h3","",x.name+" · "+t("Level")+" "+(i+1)),g)}));
+    if(!count)out.append(h("p","",t(word||fs||fl?"Hech narsa topilmadi.":"Hali ochilgan mashq yo‘q.")))};
+  search.oninput=()=>{q=search.value;show()};sec.onchange=()=>{fs=sec.value;show()};lv.onchange=()=>{fl=lv.value;show()};
+  bar.append(sec,lv);list.append(h("h2","",t("Mening Premium mashqlarim")),search,bar,out);show();
 }
 function draw(){
   minePage();levelWindow();
   const root=box("waAc","trainingScreen"),list=box("waEx","exercisesScreen"),bottom=box("waExtra","trainingScreen");if(!root||!list||!bottom)return;
-  bottom.append(timerCard(),extraCard("Qo‘shimcha trenirovka"));
+  bottom.append(extraSection());
   if(!data){root.append(h("p","",t("Yuklanmoqda… internetni tekshiring.")));return}
   const e=data.els.find(x=>x.id===sel);
   const about=x=>{const d=" elementini qisqa muddatda professional o‘rganing";return x.text===x.name+d?x.name+" "+t(d.trim()):x.text};
@@ -3587,9 +3651,7 @@ function draw(){
     tx.append(h("b","",x.name),h("small","",first?t("Level")+" 1: "+first.name:about(x)));
     c.append(im,tx,circle(progress(x,x.levels)));root.append(c)})}
   else{root.append(btn2("xb","← "+t("Bo‘limlar"),()=>{sel=null;draw()}),h("h1","",e.name),h("p","",about(e)));e.levels.forEach((l,i)=>root.append(level(e,l,i+1)))}
-  list.append(h("h2","",t("Mening Premium mashqlarim")));let count=0;
-  data.els.forEach(x=>x.levels.forEach((l,i)=>{if(!access.includes(key(x,l))||!x.ex.some(v=>v.level===l))return;count++;list.append(h("h3","",x.name+" · "+t("Level")+" "+(i+1)),grid(x,l))}));
-  if(!count)list.append(h("p","",t("Hali ochilgan mashq yo‘q.")));
+  library(list);
 }
 let drawn=document.documentElement.lang;new MutationObserver(()=>{if(drawn!==document.documentElement.lang){drawn=document.documentElement.lang;draw()}}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
 // ---- admin page: three separate tabs ----
@@ -3620,10 +3682,11 @@ function admin(){
     card(t("Qayerga qo‘shiladi?"));chooseSection();al=Math.min(al,e.levels.length-1);
     select(t("Level"),e.levels.map((l,i)=>[i,t("Level")+" "+(i+1)]),al,v=>al=+v);const l=e.levels[al];
     card(t("Yangi mashq"));const n=field(t("Mashq nomi"),"Tuck planche"),sets=field(t("Setlar soni"),"3","number"),reps=field(t("Takror yoki vaqt"),"10 s / 8x");
-    const vf=field(t("Video (ixtiyoriy, 3 soniya qirqib olinadi)"),"","file");vf.accept="video/*";
-    const vs=field(t("Video boshlanish vaqti (soniya)"),"0","number");
-    btn("+ "+t("Mashqni saqlash"),async()=>{if(!n.value.trim())return;const c=Number(sets.value)||3;if(vf.files[0])await saveVideo(n.value.trim(),vf.files[0],vs.value);e.ex.push({level:l,name:n.value.trim(),sets:c,goal:c+" set × "+(reps.value.trim()||"max")});await commit()});
-    card(t("Shu leveldagi mashqlar"));e.ex.filter(x=>x.level===l).forEach(x=>{const f=field("🎬 "+x.name+" "+t("uchun video"),"","file");f.accept="video/*";f.onchange=async()=>{try{if(!f.files[0])return;f.disabled=true;await saveVideo(x.name,f.files[0],vs.value);alert(t("Video saqlandi."));draw()}catch(err){alert(t("Saqlanmadi")+": "+err.message)}finally{f.disabled=false}};btn("🗑 "+x.name+" · "+(x.goal||""),async()=>{if(!confirm(x.name+" "+t("o‘chirilsinmi?")))return;e.ex.splice(e.ex.indexOf(x),1);await commit()},"gr")});
+    btn("+ "+t("Mashqni saqlash"),async()=>{if(!n.value.trim())return;const c=Number(sets.value)||3;e.ex.push({level:l,name:n.value.trim(),sets:c,goal:c+" set × "+(reps.value.trim()||"max")});await commit()});
+    card(t("Shu leveldagi mashqlar"));e.ex.filter(x=>x.level===l).forEach(x=>{
+      s.append(h("h4","",x.name+" · "+(x.goal||"")),h("button","bt","🎬 "+t("Video qo‘yish"),()=>pickVideo(x.name,"Video barcha foydalanuvchilarga ko‘rinadi.",data=>setShared(x.name,data))));
+      if(videos[x.name.toLowerCase()])btn("✕ "+t("Videoni o‘chirish"),async()=>{if(!confirm(t("Video o‘chirilsinmi?")))return;await setShared(x.name,"")},"gr");
+      btn("🗑 "+t("O‘chirish"),async()=>{if(!confirm(x.name+" "+t("o‘chirilsinmi?")))return;e.ex.splice(e.ex.indexOf(x),1);await commit()},"red")});
   }else if(tab==="sec"){
     card(t("Yangi bo‘lim"));const n=field(t("Bo‘lim nomi"),"Human flag");btn("+ "+t("Bo‘lim qo‘shish"),async()=>{if(!n.value.trim())return;const x=section("e"+Date.now(),n.value.trim());data.els.push(x);ae=x.id;await commit()});
     if(!e)return;
