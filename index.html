@@ -3413,23 +3413,49 @@ show(0);
   const host=document.getElementById("analyticsScreen"); if(!host)return;
   const card=document.createElement("section"); card.className="card"; card.id="exerciseSetsChart"; host.appendChild(card);
   const text={
-    uz:["Qaysi mashqni ko‘proq qilyapsiz","Barcha vaqt bo‘yicha eng ko‘p qilingan 10 ta mashq","set","Hali set qo‘shilmagan."],
-    en:["Your most performed exercises","Top 10 exercises of all time","sets","No sets yet."],
-    ru:["Какие упражнения вы делаете чаще","10 самых частых упражнений за всё время","подх.","Подходов пока нет."]
+    uz:{title:"Qaysi mashqni ko‘proq qilyapsiz",week:"Hafta",month:"Oy",year:"Yil",set:"set",total:"Jami",empty:"Bu davrda set yo‘q.",tap:"Batafsil uchun ustunni bosing",loc:"uz"},
+    en:{title:"Your most performed exercises",week:"Week",month:"Month",year:"Year",set:"sets",total:"Total",empty:"No sets in this period.",tap:"Tap a bar for details",loc:"en"},
+    ru:{title:"Какие упражнения вы делаете чаще",week:"Неделя",month:"Месяц",year:"Год",set:"подх.",total:"Всего",empty:"За этот период подходов нет.",tap:"Нажмите на столбец",loc:"ru"}
   };
+  const colors=["#3b82f6","#22c55e","#f59e0b","#a855f7","#ef4444","#06b6d4","#ec4899","#84cc16"];
+  let mode="week",offset=0;
   const add=(parent,tag,value,css)=>{const n=document.createElement(tag);n.textContent=value;n.style.cssText=css||"";parent.appendChild(n);return n};
+  const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  const months={uz:["Yanvar","Fevral","Mart","Aprel","May","Iyun","Iyul","Avgust","Sentabr","Oktabr","Noyabr","Dekabr"],en:["January","February","March","April","May","June","July","August","September","October","November","December"],ru:["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"]};
+  function period(t){
+    const now=new Date(),y=now.getFullYear(),m=now.getMonth();
+    if(mode==="year")return{from:(y+offset)+"-01-01",to:(y+offset)+"-12-31",label:String(y+offset)};
+    if(mode==="month"){const f=new Date(y,m+offset,1),l=new Date(y,m+offset+1,0);return{from:iso(f),to:iso(l),label:months[t.loc][f.getMonth()]+" "+f.getFullYear()}}
+    const f=new Date(y,m,now.getDate()-(now.getDay()+6)%7+offset*7),l=new Date(f.getFullYear(),f.getMonth(),f.getDate()+6),short=d=>String(d.getDate()).padStart(2,"0")+"."+String(d.getMonth()+1).padStart(2,"0");
+    return{from:iso(f),to:iso(l),label:short(f)+" – "+short(l)+"."+l.getFullYear()};
+  }
   function draw(){
-    const t=text[document.documentElement.lang]||text.uz,totals={};
-    Object.values(db||{}).forEach(day=>Object.values(day?.sets||{}).forEach(group=>Object.entries(group||{}).forEach(([name,n])=>{totals[name]=(totals[name]||0)+(Number(n)||0)})));
-    const top=Object.entries(totals).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,10);
+    const t=text[document.documentElement.lang]||text.uz,p=period(t),totals={};
+    Object.entries(db||{}).forEach(([date,day])=>{if(date<p.from||date>p.to)return;Object.values(day?.sets||{}).forEach(group=>Object.entries(group||{}).forEach(([name,n])=>{totals[name]=(totals[name]||0)+(Number(n)||0)}))});
+    const list=Object.entries(totals).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
     card.textContent="";
-    add(card,"h2",t[0]); add(card,"div",t[1],"opacity:.7;margin-bottom:14px");
-    if(!top.length){add(card,"div",t[3]);return}
-    top.forEach(([name,n],i)=>{
-      const row=add(card,"div","","margin-bottom:12px"),head=add(row,"div","","display:flex;justify-content:space-between;gap:10px;margin-bottom:5px");
-      add(head,"b",(i+1)+". "+name,"min-width:0;overflow-wrap:anywhere"); add(head,"b",n+" "+t[2],"white-space:nowrap");
-      const track=add(row,"div","","height:14px;border-radius:8px;background:rgba(128,128,128,.25);overflow:hidden");
-      add(track,"div","","height:100%;border-radius:8px;background:#22c55e;width:"+(n/top[0][1]*100)+"%");
+    add(card,"h2",t.title);
+    const button=(parent,label,on,click,off)=>{const n=add(parent,"button",label,"flex:1;margin:0;padding:10px;border-radius:10px;border:1px solid #3b82f6;cursor:pointer;background:"+(on?"#2563eb":"transparent")+";color:"+(on?"#fff":"inherit")+";opacity:"+(off?".35":"1"));n.type="button";n.disabled=!!off;n.onclick=click};
+    const tabs=add(card,"div","","display:flex;gap:8px;margin-bottom:10px");
+    ["week","month","year"].forEach(k=>button(tabs,t[k],mode===k,()=>{mode=k;offset=0;draw()}));
+    const nav=add(card,"div","","display:flex;align-items:center;gap:8px;margin-bottom:12px");
+    button(nav,"◀",false,()=>{offset--;draw()});
+    add(nav,"b",p.label,"flex:4;text-align:center");
+    button(nav,"▶",false,()=>{offset++;draw()},offset>=0);
+    if(!list.length){add(card,"div",t.empty,"text-align:center;padding:30px 0;opacity:.7");return}
+    add(card,"div",t.total+": "+list.reduce((n,x)=>n+x[1],0)+" "+t.set,"font-size:20px;font-weight:700;margin-bottom:8px");
+    const max=Math.ceil(list[0][1]/4)*4,wrap=add(card,"div","","display:flex;gap:6px");
+    const axis=add(wrap,"div","","display:flex;flex-direction:column;justify-content:space-between;height:200px;margin-top:20px;text-align:right;font-size:11px;opacity:.7");
+    for(let i=4;i>=0;i--)add(axis,"span",String(max*i/4),"line-height:1px");
+    const scroll=add(wrap,"div","","flex:1;min-width:0;overflow-x:auto"),chart=add(scroll,"div","","display:flex;gap:8px;align-items:flex-start;min-width:100%;width:max-content");
+    const info=add(card,"div",t.tap,"margin-top:10px;text-align:center;font-weight:600;overflow-wrap:anywhere");
+    list.forEach(([name,n],i)=>{
+      const col=add(chart,"div","","width:56px;cursor:pointer;text-align:center");
+      const plot=add(col,"div","","height:200px;margin-top:20px;display:flex;flex-direction:column;justify-content:flex-end;background:repeating-linear-gradient(to top,transparent 0 49px,rgba(128,128,128,.3) 49px 50px)");
+      add(plot,"b",String(n),"font-size:12px;line-height:18px;margin-top:-18px");
+      add(plot,"div","","height:"+(n/max*100)+"%;border-radius:6px 6px 0 0;background:"+colors[i%colors.length]);
+      add(col,"div",name,"font-size:11px;line-height:1.25;margin-top:6px;overflow-wrap:anywhere;height:42px;overflow:hidden");
+      col.onclick=()=>{info.textContent=name+": "+n+" "+t.set};
     });
   }
   document.addEventListener("click",e=>{if(e.target.closest?.('[data-page="analytics"]'))setTimeout(draw,50)});
