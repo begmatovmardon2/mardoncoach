@@ -684,39 +684,32 @@ video:not([hidden]){display:block}
    if(!file)return "";
    if(!file.type.startsWith("video/")){alert("Video faylini tanlang.");return null;}
    const start=Math.max(0,Number(startSeconds)||0),url=URL.createObjectURL(file);
-   let stream=null,drawFrame=0,video=null;
    try{
-     video=document.createElement("video");video.preload="auto";video.muted=true;video.playsInline=true;video.src=url;
+     const video=document.createElement("video");video.preload="auto";video.muted=true;video.playsInline=true;video.src=url;
      await new Promise((resolve,reject)=>{video.onloadedmetadata=resolve;video.onerror=()=>reject(new Error("Videoni ochib bo‘lmadi."));});
      if(!Number.isFinite(video.duration)||video.duration<3||start+3>video.duration+0.02){alert("Tanlangan joydan 3 soniya olish uchun boshlanish vaqtini 0 dan "+Math.max(0,video.duration-3).toFixed(1)+" soniyagacha kiriting.");return null;}
      if(!window.MediaRecorder){alert("Bu brauzer videoni qirqishni qo‘llab-quvvatlamaydi. Chrome brauzerida urinib ko‘ring.");return null;}
-     await new Promise((resolve,reject)=>{video.onloadeddata=resolve;video.onerror=()=>reject(new Error("Video kadrlarini yuklab bo‘lmadi."));if(video.readyState>=2)resolve();});
      video.currentTime=start;
-     await new Promise((resolve,reject)=>{video.onseeked=resolve;video.onerror=()=>reject(new Error("Videoni kerakli joyiga o‘tkazib bo‘lmadi."));});
-     if(video.captureStream)stream=video.captureStream();
-     else if(document.createElement("canvas").captureStream){
-       const canvas=document.createElement("canvas");canvas.width=video.videoWidth||640;canvas.height=video.videoHeight||360;
-       const ctx=canvas.getContext("2d");stream=canvas.captureStream(24);
+     await new Promise((resolve,reject)=>{video.onseeked=resolve;video.onerror=reject;});
+     let stream,drawFrame=0;
+     if(document.createElement("canvas").captureStream){
+       const canvas=document.createElement("canvas"),k=Math.min(1,720/(Math.min(video.videoWidth,video.videoHeight)||720));
+       canvas.width=Math.round((video.videoWidth||640)*k/2)*2;canvas.height=Math.round((video.videoHeight||360)*k/2)*2;
+       const ctx=canvas.getContext("2d");stream=canvas.captureStream(30);
        const draw=()=>{try{ctx.drawImage(video,0,0,canvas.width,canvas.height)}catch(e){}drawFrame=requestAnimationFrame(draw)};draw();
      }else{alert("Bu brauzer videoni qirqishni qo‘llab-quvvatlamaydi. Chrome brauzerida urinib ko‘ring.");return null;}
      stream.getAudioTracks().forEach(t=>stream.removeTrack(t));
      const mime=["video/webm;codecs=vp8","video/webm"].find(t=>MediaRecorder.isTypeSupported(t))||"";
-     const recorder=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:500000}:{videoBitsPerSecond:500000});
+     const recorder=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:700000,audioBitsPerSecond:48000}:{videoBitsPerSecond:700000});
      const chunks=[];recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
      const finished=new Promise((resolve,reject)=>{recorder.onstop=()=>resolve(new Blob(chunks,{type:recorder.mimeType||"video/webm"}));recorder.onerror=()=>reject(new Error("Videoni qirqishda xatolik."));});
-     video.loop=true;await video.play();
-     // Yozishni birinchi haqiqiy kadr ekranga chiqqandan keyin boshlaymiz.
-     if(video.requestVideoFrameCallback)await new Promise(resolve=>video.requestVideoFrameCallback(()=>resolve()));
-     else await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-     recorder.start(200);await new Promise(resolve=>setTimeout(resolve,3400));
-     if(recorder.state!=="inactive")recorder.stop();
-     const blob=await finished;
-     if(drawFrame)cancelAnimationFrame(drawFrame);stream.getTracks().forEach(t=>t.stop());stream=null;video.pause();
-     if(!blob.size){alert("Video yozilmadi. Boshqa video faylini tanlab ko‘ring.");return null;}
+     video.loop=true;await video.play();await new Promise(r=>{recorder.onstart=r;recorder.start();});
+     await new Promise(resolve=>setTimeout(resolve,3300));
+     if(recorder.state!="inactive")recorder.stop();
+     const blob=await finished;if(drawFrame)cancelAnimationFrame(drawFrame);stream.getTracks().forEach(t=>t.stop());video.pause();
      if(blob.size>400*1024){alert("Qirqilgan video 400 KB dan katta chiqdi. Pastroq sifatli yoki kichikroq video tanlang.");return null;}
      return await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=reject;r.readAsDataURL(blob)});
-   }catch(err){alert(err.message||"Videoni qirqib bo‘lmadi.");return null;}
-   finally{if(drawFrame)cancelAnimationFrame(drawFrame);if(stream)stream.getTracks().forEach(t=>t.stop());if(video){video.pause();video.removeAttribute("src");video.load();}URL.revokeObjectURL(url);}
+   }catch(err){alert(err.message||"Videoni qirqib bo‘lmadi.");return null;}finally{URL.revokeObjectURL(url);}
  }
  function openExerciseVideo(name,videoData){
    document.getElementById("exerciseVideoViewer")?.remove();
