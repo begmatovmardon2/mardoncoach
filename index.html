@@ -2617,7 +2617,7 @@ FREE|BEPUL|FREE|БЕСПЛАТНО
 <script type="module">
   import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
   import {
-    getFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs, onSnapshot, writeBatch, deleteField
+    getFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs, onSnapshot, writeBatch, deleteField, runTransaction
   } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
   import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
@@ -2659,8 +2659,60 @@ FREE|BEPUL|FREE|БЕСПЛАТНО
   }
 
   const dirtyKey = (u, k) => "ct_dirty_" + u + "__" + k;
-  const retried = new Set();
-  let warned = false;
+  const baseKey = u => "ct_base_" + u;
+  const TRACKER = "calisthenicsTrackerV2";
+  let warned = false, pending = 0;
+
+  // Uch tomonlama birlashtirish: base = oxirgi sinxron holat. Setlarda faqat shu qurilmadagi o‘zgarish (+/-) bulutga qo‘shiladi.
+  const isObj = v => v !== null && typeof v === "object" && !Array.isArray(v);
+  function mergeTracker(base, local, cloud, noBase, inSets = false, depth = 0) {
+    if (isObj(local) || isObj(cloud)) {
+      const out = {};
+      for (const k of new Set([base, local, cloud].flatMap(o => isObj(o) ? Object.keys(o) : []))) {
+        const v = mergeTracker(base?.[k], local?.[k], cloud?.[k], noBase, inSets || (depth === 1 && k === "sets"), depth + 1);
+        if (v !== undefined) out[k] = v;
+      }
+      return out;
+    }
+    if (inSets && (typeof local === "number" || typeof cloud === "number")) {
+      const n = noBase ? Math.max(local || 0, cloud || 0) : (cloud || 0) + (local || 0) - (base || 0);
+      return n > 0 ? n : undefined;
+    }
+    if (noBase) return cloud !== undefined ? cloud : local;
+    return JSON.stringify(local) === JSON.stringify(base) ? cloud : local;
+  }
+
+  // Yangilanishdan keyingi birinchi ochilish: hozirgi nusxani boshlang‘ich nuqta qilib olamiz.
+  const startUser = rawGet.call(localStorage, ACTIVE_KEY);
+  if (startUser && !rawGet.call(localStorage, baseKey(startUser)) && !rawGet.call(localStorage, dirtyKey(startUser, TRACKER))) {
+    rawSet.call(localStorage, baseKey(startUser), rawGet.call(localStorage, localKey(startUser, TRACKER)) || "{}");
+  }
+
+  function refreshUI(username, trackerStr) {
+    if (rawGet.call(localStorage, ACTIVE_KEY) !== username) return;
+    try {
+      if (trackerStr !== null && typeof db !== "undefined") db = parseJSON(trackerStr);
+      if (typeof syncCustomExercises === "function") syncCustomExercises();
+      if (typeof refreshRecordFilter === "function") refreshRecordFilter();
+      if (typeof loadProfile === "function") loadProfile();
+      if (typeof renderCustomExerciseList === "function") renderCustomExerciseList();
+      if (typeof render === "function") render();
+      if (typeof paintAvatar === "function") paintAvatar();
+    } catch (e) {
+      console.error("Cloud data apply:", e);
+    }
+  }
+
+  // Internet bo‘lmaganda saqlanmay qolgan o‘zgarishlarni qayta yuboradi.
+  function flush() {
+    const u = rawGet.call(localStorage, ACTIVE_KEY);
+    if (!u || pending || !auth.currentUser) return;
+    for (const k of [TRACKER, "calisthenicsAthleteProfile"]) {
+      if (rawGet.call(localStorage, dirtyKey(u, k))) window.__firebaseSyncStorage(u, k, rawGet.call(localStorage, localKey(u, k)));
+    }
+  }
+  window.addEventListener("online", flush);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) flush(); });
 
   function applyCloudSnapshot(username, cloud) {
     if (!cloud) return;
@@ -2671,43 +2723,18 @@ FREE|BEPUL|FREE|БЕСПЛАТНО
       ? cloud.profile
       : JSON.stringify(cloud.profile || {});
 
-    let unsynced = false;
-    for (const k of ["calisthenicsTrackerV2", "calisthenicsAthleteProfile"]) {
-      if (!rawGet.call(localStorage, dirtyKey(username, k))) continue;
-      unsynced = true;
-      if (!retried.has(username + k)) {
-        retried.add(username + k);
-        window.__firebaseSyncStorage(username, k, rawGet.call(localStorage, localKey(username, k)));
+    let changed = false, newTracker = null;
+    for (const [k, str] of [[TRACKER, trackerStr], ["calisthenicsAthleteProfile", profileStr]]) {
+      if (rawGet.call(localStorage, dirtyKey(username, k))) continue;
+      if (k === TRACKER) rawSet.call(localStorage, baseKey(username), str);
+      if (rawGet.call(localStorage, localKey(username, k)) !== str) {
+        rawSet.call(localStorage, localKey(username, k), str);
+        if (k === TRACKER) newTracker = str;
+        changed = true;
       }
     }
-    if (unsynced) return;
-
-    let changed = false;
-    const tKey = localKey(username, "calisthenicsTrackerV2");
-    const pKey = localKey(username, "calisthenicsAthleteProfile");
-
-    if (rawGet.call(localStorage, tKey) !== trackerStr) {
-      rawSet.call(localStorage, tKey, trackerStr);
-      changed = true;
-    }
-    if (rawGet.call(localStorage, pKey) !== profileStr) {
-      rawSet.call(localStorage, pKey, profileStr);
-      changed = true;
-    }
-
-    if (changed && rawGet.call(localStorage, ACTIVE_KEY) === username) {
-      try {
-        if (typeof db !== "undefined") db = parseJSON(trackerStr);
-        if (typeof syncCustomExercises === "function") syncCustomExercises();
-        if (typeof refreshRecordFilter === "function") refreshRecordFilter();
-        if (typeof loadProfile === "function") loadProfile();
-        if (typeof renderCustomExerciseList === "function") renderCustomExerciseList();
-        if (typeof render === "function") render();
-        if (typeof paintAvatar === "function") paintAvatar();
-      } catch (e) {
-        console.error("Cloud data apply:", e);
-      }
-    }
+    if (changed) refreshUI(username, newTracker);
+    flush();
   }
 
   window.__renderCloudLeaderboard = function () {
@@ -2919,16 +2946,39 @@ FREE|BEPUL|FREE|БЕСПЛАТНО
     lastLocalWriteAt = Date.now();
     const mark = dirtyKey(username, key), token = Date.now() + "-" + Math.random();
     rawSet.call(localStorage, mark, token);
-    syncQueue = syncQueue.then(() =>
-      setDoc(doc(fsDb, "ct_data", username), {
-        [field]: value, updatedAt: new Date().toISOString()
-      }, { merge: true }).then(() => {
-        if (rawGet.call(localStorage, mark) === token) rawRemove.call(localStorage, mark);
-      })
-    ).catch(e => {
+    const ref = doc(fsDb, "ct_data", username);
+    const done = () => {
+      if (rawGet.call(localStorage, mark) !== token) return false;
+      rawRemove.call(localStorage, mark);
+      return true;
+    };
+    pending++;
+    syncQueue = syncQueue.then(async () => {
+      if (field !== "tracker") {
+        await setDoc(ref, { [field]: value, updatedAt: new Date().toISOString() }, { merge: true });
+        done();
+        return;
+      }
+      const baseStr = rawGet.call(localStorage, baseKey(username));
+      const merged = await runTransaction(fsDb, async tx => {
+        const snap = await tx.get(ref);
+        const cloud = parseJSON(snap.exists() ? snap.data().tracker : "{}");
+        const out = JSON.stringify(mergeTracker(parseJSON(baseStr), parseJSON(value), cloud, !baseStr));
+        tx.set(ref, { tracker: out, updatedAt: new Date().toISOString() }, { merge: true });
+        return out;
+      });
+      if (done()) {
+        rawSet.call(localStorage, baseKey(username), merged);
+        rawSet.call(localStorage, localKey(username, key), merged);
+        refreshUI(username, merged);
+      } else {
+        // Yuborish paytida yana tugma bosilgan: keyingi navbat faqat yangi farqni qo‘shadi.
+        rawSet.call(localStorage, baseKey(username), value);
+      }
+    }).catch(e => {
       console.error("Firebase saqlash xatosi:", e);
-      if (!warned) { warned = true; alert("Ma’lumot bulutga saqlanmadi: " + (e.message || e)); }
-    });
+      if (!warned && navigator.onLine && e.code !== "unavailable") { warned = true; alert("Ma’lumot bulutga saqlanmadi: " + (e.message || e)); }
+    }).finally(() => { pending--; });
   };
 
   const watchData = (next, err) => auth.currentUser?.email === ADMIN_EMAIL
@@ -2951,7 +3001,7 @@ FREE|BEPUL|FREE|БЕСПЛАТНО
       nextCache.push({ username, displayName, tracker, profile });
 
       if (username === active) {
-        if (!snap.metadata.hasPendingWrites && Date.now() - lastLocalWriteAt >= 1200) {
+        if (!snap.metadata.hasPendingWrites) {
           applyCloudSnapshot(username, cloud);
         }
       } else {
