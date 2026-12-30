@@ -728,7 +728,7 @@ video:not([hidden]){display:block}
    const heading=document.createElement("h3");heading.textContent=name;heading.style.margin="0 0 14px";
    const close=document.createElement("button");close.type="button";close.textContent="Yopish";close.style.cssText="width:100%;margin-top:14px";close.addEventListener("click",()=>overlay.remove());
    panel.append(heading);
-   if(videoData){const v=document.createElement("video");v.controls=true;v.playsInline=true;v.preload="metadata";v.src=videoData;v.style.cssText="display:block;width:100%;max-height:65vh;border-radius:12px;background:#000";panel.appendChild(v);}
+   if(videoData){const v=document.createElement("video");v.muted=true;v.loop=true;v.autoplay=true;v.playsInline=true;v.preload="auto";v.onclick=()=>v.paused?v.play():v.pause();v.src=videoData;v.style.cssText="display:block;width:100%;max-height:65vh;border-radius:12px;background:#000";panel.appendChild(v);}
    else{const note=document.createElement("p");note.className="muted";note.textContent="Bu mashq uchun hali video biriktirilmagan.";panel.appendChild(note);}
    panel.appendChild(close);overlay.appendChild(panel);overlay.addEventListener("click",e=>{if(e.target===overlay)overlay.remove()});document.body.appendChild(overlay);
  }
@@ -1446,10 +1446,10 @@ function renderCustomCategoryPanels(){
  });
 }
 const monthlyRanks=[
- {name:"Bronze",min:0},{name:"Silver",min:50},{name:"Gold",min:100},
- {name:"Platinum",min:200},{name:"Diamond",min:300},{name:"Pro",min:450},
- {name:"Elite",min:600},{name:"Conqueror",min:800},{name:"Monster",min:1000},
- {name:"Legend",min:1250},{name:"GOAT",min:1500}
+ {name:"Bronze",min:0},{name:"Silver",min:5},{name:"Gold",min:10},
+ {name:"Platinum",min:20},{name:"Diamond",min:30},{name:"Pro",min:45},
+ {name:"Elite",min:60},{name:"Conqueror",min:80},{name:"Monster",min:100},
+ {name:"Legend",min:125},{name:"GOAT",min:150}
 ];
 function renderMonthlyRank(){
  const now=new Date();
@@ -1458,7 +1458,7 @@ function renderMonthlyRank(){
  let index=0;
  monthlyRanks.forEach((r,i)=>{if(total>=r.min)index=i;});
  const rank=monthlyRanks[index].name;
- const next=index===10?1500:monthlyRanks[index+1].min;
+ const next=index===10?150:monthlyRanks[index+1].min;
  const previous=monthlyRanks[index].min;
  const progress=index===10?1:Math.max(0,Math.min(1,(total-previous)/(next-previous)));
  const rankLooks={
@@ -1485,7 +1485,7 @@ function renderMonthlyRank(){
  card.querySelector(".eyebrow").textContent=words[0];card.querySelector(".rank-note").textContent=words[1];
  $("rankEmblem").textContent=look.emoji;
  $("rankSetCount").textContent=total+" sets";
- $("rankSetGoal").textContent=index===10?"1500 / 1500 sets":total+" / "+next+" sets";
+ $("rankSetGoal").textContent=index===10?"150 / 150 sets":total+" / "+next+" sets";
  $("rankProgressFill").style.width=(progress*100)+"%";
 }
 let selectedRankPeriod="all";
@@ -3154,11 +3154,11 @@ const app = await wait(), auth = getAuth(app), db = getFirestore(app);
 const T = (uz, ru, en) => ({ ru, en }[(document.documentElement.lang || "uz").slice(0, 2)] || uz);
 let me = null, users = {}, social = {}, follows = [], stops = [], view = null, chatStop = null, current = null;
 
-const COL = {100:["#cd7f32",0],1000:["#ff7a1a",1],2500:["#c9d4e3",1],5000:["#00c2ff",2],10000:["#00e676",2],25000:["#2979ff",3],50000:["#b44cff",3],100000:["#ff2bd6",4],150000:["#ffd400",4],200000:["#ff9100",4],250000:["#ff1744",4]};
+const COL = {10:["#cd7f32",0],100:["#ff7a1a",1],250:["#c9d4e3",1],500:["#00c2ff",2],1000:["#00e676",2],2500:["#2979ff",3],5000:["#b44cff",3],10000:["#ff2bd6",4],15000:["#ffd400",4],20000:["#ff9100",4],25000:["#ff1744",4]};
 const list = (key, names, nums) => names.map((n, i) => ({ id: key + i, key, name: n, need: nums[i] }));
 const five = p => ["Rookie","Fighter","Pro","Master","Titan"].map(x => p + " " + x);
-const N = [100,1000,5000,10000,25000];
-const TITLES = [...list("all", ["Starter","Fighter","Athlete","Pro Athlete","Beast","Warrior","Master","Titan","Elite","Elite Champion","Legend"], [100,1000,2500,5000,10000,25000,50000,100000,150000,200000,250000]),
+const N = [10,100,500,1000,2500];
+const TITLES = [...list("all", ["Starter","Fighter","Athlete","Pro Athlete","Beast","Warrior","Master","Titan","Elite","Elite Champion","Legend"], [10,100,250,500,1000,2500,5000,10000,15000,20000,25000]),
   ...list("gym", five("Gym"), N), ...list("planche", five("Planche"), N), ...list("front", five("Front"), N),
   ...list("static", ["Static Athlete","Static Pro","Static Master","Static Legend"], N.slice(1))];
 const SCOPE = { all:["all","all"], gym:["gym","all"], planche:["workout","planche"], front:["workout","front"] };
@@ -3489,6 +3489,7 @@ html{--wa-bg:#080f20;--wa-card:#142139;--wa-ac:#4f8cff}
 .ctr{display:flex;align-items:center;justify-content:center;gap:24px;margin:14px 0}.ctr .round{width:58px;height:58px;border-radius:50%;border:0;padding:0;font-size:26px;background:var(--wa-ac)!important;color:#fff!important}
 .bigpie{width:124px;height:124px;border-radius:50%;display:grid;place-items:center}.bigpie>div{width:96px;height:96px;border-radius:50%;background:var(--wa-bg);display:grid;place-items:center;font-size:22px;font-weight:800}
 .xb.full{display:block;width:100%;margin:0 0 12px;padding:14px}.donemsg{text-align:center;font-weight:800;margin:0 0 12px}
+#waSlot{position:relative}#waSlot.paused::after{content:"▶";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:28px;display:grid;place-items:center;pointer-events:none}
 #waWin .xb.start{margin-top:18px;font-size:17px}
 #waWin .exrow{box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;margin:8px 0;padding:15px;text-align:left;border-radius:14px;background:var(--wa-card)!important;color:#fff!important;border:1px solid color-mix(in srgb,var(--wa-ac) 35%,transparent)!important}
 #waWin .exrow.on{border:2px solid var(--wa-ac)!important}
@@ -3613,8 +3614,17 @@ function level(e,l,num){
 let player=null,playerSrc="";
 function videoBox(src){
   if(!src)return h("div","pv empty",t("Video qo‘yilmagan"));
-  if(playerSrc!==src){player=h("video","pv");player.controls=true;player.muted=true;player.loop=true;player.autoplay=true;player.playsInline=true;player.preload="auto";player.setAttribute("muted","");player.src=src;playerSrc=src}
+  if(playerSrc!==src){const v=h("video","pv");v.muted=true;v.loop=true;v.playsInline=true;v.preload="auto";v.setAttribute("muted","");
+    const mark=()=>v.parentNode?.classList.toggle("paused",v.paused);v.onplay=v.onpause=mark;v.onclick=()=>v.paused?v.play().catch(()=>{}):v.pause();
+    v.src=src;player=v;playerSrc=src}
   return player;
+}
+function showVideo(slot,node){
+  if(node&&slot.firstChild===node)return;
+  player?.pause();slot.textContent="";slot.className="";
+  if(!node)return;
+  slot.append(node);
+  if(node.play)node.play().catch(()=>slot.classList.add("paused"));
 }
 const setsOf=n=>Number(prof().extraSets?.[n])||3;
 const saveSets=(n,v)=>{const p=prof();(p.extraSets||={})[n]=Math.max(1,Math.min(50,Math.round(Number(v))||3));localStorage.setItem(profileKey,JSON.stringify(p))};
@@ -3629,15 +3639,15 @@ function preview(w,items,extra){
   if(items.length)w.append(btn2("xb full start","▶ "+t("Mashg‘ulotni boshlash"),()=>{
     const done=current().doneEx||{};win.i=Math.max(0,items.findIndex(v=>!done[v.log]));win.started=true;draw();top0()}));
 }
-function workout(w,items){
+function workout(w,items,slot){
   win.i=Math.min(win.i||0,items.length-1);
   const x=items[win.i],name=x.log,target=x.sets,day=current(),today=day.sets.academy?.[name]||0;
-  const video=videoBox(x.src);
+  showVideo(slot,videoBox(x.src));
   const set=d=>{const c=current(),n=Math.max(0,(c.sets.academy?.[name]||0)+d);(c.sets.academy||={})[name]=n;if(n<target&&c.doneEx)delete c.doneEx[name];save();draw()};
   const pie=h("div","bigpie"),inner=h("div","",today+" / "+target);
   pie.style.background=`conic-gradient(var(--wa-ac) ${Math.min(100,today/target*100)}%,color-mix(in srgb,var(--wa-ac) 15%,var(--wa-card)) 0)`;pie.append(inner);
   const ctr=h("div","ctr");ctr.append(btn2("round","−",()=>set(-1)),pie,btn2("round","+",()=>set(1)));
-  w.append(video,h("h3","pname",x.name),h("div","pgoal",x.goal),ctr);
+  w.append(h("h3","pname",x.name),h("div","pgoal",x.goal),ctr);
   if(day.doneEx?.[name])w.append(h("div","donemsg","✅ "+t("Bajarildi")));
   else if(today>=target)w.append(btn2("xb full","✅ "+t("Mashqni tugatish"),()=>{
     const c=current();(c.doneEx||={})[name]=true;
@@ -3647,18 +3657,18 @@ function workout(w,items){
   items.forEach((v,i)=>{const n=day.sets.academy?.[v.log]||0;
     const row=btn2("exrow"+(i===win.i?" on":""),"",()=>{win.i=i;draw();top0()});
     row.append(h("span","",(day.doneEx?.[v.log]?"✅ ":"")+v.name),h("small","",n+" / "+v.sets+" "+t("set")));w.append(row)});
-  if(video.play)setTimeout(()=>video.play().catch(()=>{}),0);
 }
 function levelWindow(){
-  let w=document.getElementById("waWin");if(!w){w=h("div");w.id="waWin";document.body.append(w)}
-  const y=w.scrollTop,e=win&&data?.els.find(x=>x.id===win.id),show=!!(e||win?.extra);
-  w.textContent="";w.hidden=!show;document.body.style.overflow=show?"hidden":"";
-  if(!show){player?.pause();return}
+  let w=document.getElementById("waWin");
+  if(!w){w=h("div");w.id="waWin";const slot=h("div");slot.id="waSlot";w.append(h("div"),slot,h("div"));document.body.append(w)}
+  const [head,slot,body]=w.children,y=w.scrollTop,e=win&&data?.els.find(x=>x.id===win.id),show=!!(e||win?.extra);
+  head.textContent="";body.textContent="";w.hidden=!show;document.body.style.overflow=show?"hidden":"";
+  if(!show){showVideo(slot,null);return}
   const items=itemsOf(e),started=win.started&&items.length;
-  if(!started)player?.pause();
-  w.append(btn2("xb","← "+t("Orqaga"),()=>{if(started)win.started=false;else win=null;draw();top0()}),
+  if(!started)showVideo(slot,null);
+  head.append(btn2("xb","← "+t("Orqaga"),()=>{if(started)win.started=false;else win=null;draw();top0()}),
     h("h2","",e?e.name+" · "+t("Level")+" "+win.num:t("Qo‘shimcha mashg‘ulot")));
-  if(started)workout(w,items);else preview(w,items,!e);
+  if(started)workout(body,items,slot);else preview(body,items,!e);
   w.scrollTop=y;
 }
 function minePage(){
