@@ -463,7 +463,7 @@ video:not([hidden]){display:block}
   <hr style="border-color:#ffffff22;margin:18px 0">
   <h3>🏋️ Umumiy mashqlar kutubxonasi</h3>
   <p>Bu yerga qo‘shilgan mashqlar barcha foydalanuvchilarda ko‘rinadi.</p>
-  <label>Bo‘lim</label><select id="adminExerciseSection" style="width:100%"><option value="workout">Workout</option><option value="gym">Gym</option></select>
+  <label>Bo‘lim</label><select id="adminExerciseSection" style="width:100%"></select>
   <label id="adminExerciseGroupLabel">Workout yo‘nalishi / Gym mushak guruhi</label><select id="adminExerciseGroup" style="width:100%"></select>
   <label id="adminExerciseCategoryLabel" hidden>Yangi kategoriya nomi</label><input id="adminExerciseCategory" hidden placeholder="Masalan: Chest yoki Maltese">
   <label id="adminExerciseNewDirectionLabel" hidden>Yangi Workout kategoriyasi qaysi yo‘nalishda?</label><select id="adminExerciseNewDirection" hidden style="width:100%"><option value="planche">Planche</option><option value="front">Front Lever</option></select>
@@ -1514,16 +1514,7 @@ function rankGymCategories(){
 }
 function refreshRankScopeDetail(){
  const scope=$("rankScope"),detail=$("rankScopeDetail");if(!scope||!detail)return;
- selectedRankScope=scope.value||"all";
- if(selectedRankScope==="all"){detail.hidden=true;detail.innerHTML="";selectedRankDetail="all";return;}
- detail.hidden=false;
- const opts=selectedRankScope==="workout"?[
-  {v:"all",t:"All"},{v:"planche",t:"Only Planche"},{v:"front",t:"Only Front Lever"},
-  {v:"weighted",t:"Weighted Push/Pull"},{v:"weighted_dips",t:"Weighted Dips"},{v:"weighted_pull_ups",t:"Weighted Pull Ups"}
- ]:[{v:"all",t:"All"},...rankGymCategories().map(c=>({v:c,t:c}))];
- if(selectedRankScope==="gym"&&!opts.length)opts.unshift({v:"all",t:"All"});
- detail.innerHTML=opts.map(o=>`<option value="${String(o.v).replace(/&/g,"&amp;").replace(/"/g,"&quot;")}">${escapeHtml(o.t)}</option>`).join("");
- if(opts.some(o=>o.v===selectedRankDetail))detail.value=selectedRankDetail;else{selectedRankDetail="all";detail.value="all";}
+ selectedRankScope="all";selectedRankDetail="all";detail.hidden=true;
 }
 function currentRankFilter(){return {scope:selectedRankScope||"all",detail:selectedRankScope==="all"?"all":(selectedRankDetail||"all")};}
 function renderGlobalLeaderboard(){
@@ -1548,7 +1539,7 @@ function renderGlobalLeaderboard(){
  const periodLabels={all:"All time",year:"Joriy yil",month:"Joriy oy",week:"Joriy hafta"};
  const periodText=periodLabels[period]||"All time";
  const heading=document.querySelector("#globalRankCard .global-rank-heading p");
- if(heading)heading.textContent=periodText+" · "+(rankFilter.scope==="all"?"All":rankFilter.scope==="workout"?(rankFilter.detail==="all"?"Workout":rankFilter.detail==="planche"?"Only Planche":rankFilter.detail==="front"?"Only Front Lever":rankFilter.detail==="weighted"?"Weighted Push/Pull":rankFilter.detail==="weighted_dips"?"Weighted Dips":rankFilter.detail==="weighted_pull_ups"?"Weighted Pull Ups":rankFilter.detail):(rankFilter.detail==="all"?"Gym · All categories":"Gym · "+rankFilter.detail))+" bo‘yicha jami setlar";
+ if(heading)heading.textContent=periodText+" · "+(document.getElementById("rankScope")?.selectedOptions[0]?.textContent||"All")+" bo‘yicha jami setlar";
  document.querySelectorAll("[data-rank-period]").forEach(btn=>btn.classList.toggle("active",btn.dataset.rankPeriod===period));
  if(!rows.length){list.innerHTML='<p class="muted">Hozircha foydalanuvchilar yo‘q.</p>';return;}
  list.innerHTML=rows.map((user,index)=>{
@@ -2731,7 +2722,7 @@ FREE|BEPUL|FREE|БЕСПЛАТНО
       week: "Joriy hafta"
     };
     const heading = document.querySelector("#globalRankCard .global-rank-heading p");
-    const scopeLabel=rankFilter.scope==="all"?"All":rankFilter.scope==="workout"?(rankFilter.detail==="all"?"Workout":rankFilter.detail==="planche"?"Only Planche":rankFilter.detail==="front"?"Only Front Lever":rankFilter.detail==="weighted"?"Weighted Push/Pull":rankFilter.detail==="weighted_dips"?"Weighted Dips":rankFilter.detail==="weighted_pull_ups"?"Weighted Pull Ups":rankFilter.detail):(rankFilter.detail==="all"?"Gym · All categories":"Gym · "+rankFilter.detail);
+    const scopeLabel=(document.getElementById("rankScope")?.selectedOptions[0]?.textContent||"All");
     if (heading) heading.textContent = (periodLabels[period] || "All time") + " · " + scopeLabel + " bo‘yicha jami setlar";
 
     document.querySelectorAll("[data-rank-period]").forEach(btn => {
@@ -3169,7 +3160,35 @@ function addSections(names) {
     TITLES.push(...list(key, five(String(n).trim().replace(/^./, c => c.toUpperCase())), N));
   });
 }
-const loadSections = async () => { try { addSections(((await window.__wa?.get())?.els || []).map(e => e.name)); } catch (e) { console.error(e); } };
+let SECTIONS = [], secAt = 0, secLoad;
+function loadSections() {
+  if (!secLoad || Date.now() - secAt > 300000) {
+    secAt = Date.now();
+    secLoad = Promise.resolve(window.__wa?.get()).then(d => { if (!d) { secAt = 0; return; } SECTIONS = (d.els || []).map(e => e.name); addSections(SECTIONS); }).catch(e => { secAt = 0; console.error(e); });
+  }
+  return secLoad;
+}
+const slug = n => "s_" + n.trim().toLowerCase().replace(/[^a-z0-9]/g, c => "_" + c.charCodeAt(0).toString(16));
+const scopes = () => [["all_all", "All"], ...SECTIONS.map(n => [slug(n), n]), ["alone", "Alone"]];
+function fillScope(select, value) {
+  const list = scopes(), now = [...select.options].map(o => o.value + o.textContent).join();
+  if (now !== list.map(o => o.join("")).join()) select.replaceChildren(...list.map(([v, t]) => { const o = document.createElement("option"); o.value = v; o.textContent = t; return o; }));
+  select.value = list.some(o => o[0] === value) ? value : "all_all";
+}
+// bitta davr uchun bo‘limlar bo‘yicha setlar
+function periodSections(tracker, per, date) {
+  const monday = new Date(date.getFullYear(), date.getMonth(), date.getDate()); monday.setDate(monday.getDate() - (monday.getDay() + 6) % 7);
+  const next = new Date(monday); next.setDate(next.getDate() + 7);
+  const part = Object.fromEntries(Object.entries(tracker || {}).filter(([k]) => {
+    if (per === "all") return true;
+    const [y, m, d] = k.split("-").map(Number), at = new Date(y, m - 1, d);
+    return per === "year" ? y === date.getFullYear() : per === "month" ? y === date.getFullYear() && m - 1 === date.getMonth() : at >= monday && at < next;
+  }));
+  const { sec, alone } = sectionTotals(part), out = {};
+  Object.entries(sec).forEach(([n, v]) => { out[slug(n)] = v; });
+  if (alone) out.alone = alone;
+  return out;
+}
 function sectionTotals(tracker) {
   const sec = {}; let alone = 0;
   const add = (n, v) => { const k = n.trim().toLowerCase(); if (k && v > 0) sec[k] = (sec[k] || 0) + v; };
@@ -3287,6 +3306,10 @@ async function rank() {
     old.style.display = "none"; box = el("div"); box.id = "waRankList"; box.className = "global-rank-list";
     old.after(box);
   }
+  await loadSections();
+  const main = document.getElementById("rankScope"), detail = document.getElementById("rankScopeDetail");
+  if (main) fillScope(main, main.value);
+  if (detail) detail.hidden = true;
   const key = rankKey();
   const owner = me || localStorage.getItem("ct_auth_active_user_v1");
   if (owner) load([owner], true).then(() => {
@@ -3315,12 +3338,11 @@ async function rank() {
   } catch (e) { console.error(e); box.textContent = T("Reyting yuklanmadi.", "Рейтинг не загрузился.", "Could not load ranking."); }
 }
 function rankKey() {
-  const f = window.currentRankFilter?.() || { scope: "all", detail: "all" };
-  const key = f.scope + "_" + (f.scope === "all" ? "all" : f.detail);
-  return COMBOS.includes(key) ? key : f.scope + "_all";
+  return document.getElementById("rankScope")?.value || "all_all";
 }
 let champKey = "", champScope = "all_all", champTicket = 0;
 async function champions(after) {
+  await loadSections();
   let box = document.getElementById("waChamps");
   if (!box) { box = el("div", "margin-top:18px"); box.id = "waChamps"; after.after(box); }
   const now = new Date(), options = [];
@@ -3331,8 +3353,8 @@ async function champions(after) {
   options.forEach(([v, t], i) => { const o = el("option", "", i ? t : t + " · " + T("davom etmoqda", "идёт", "in progress")); o.value = v; select.append(o); });
   select.value = champKey; select.onchange = e => { e.stopPropagation(); champKey = select.value; champions(after); };
   const scope = el("select", INPUT + ";margin-bottom:8px");
-  [["all_all", "All"], ["workout_all", "Workout"], ["gym_all", "Gym"], ["workout_planche", "Planche"], ["workout_front", "Front Lever"], ["workout_weighted", "Weighted"], ["workout_weighted_dips", "Weighted Dips"], ["workout_weighted_pull_ups", "Weighted Pull Ups"]].forEach(([v, t]) => { const o = el("option", "", t); o.value = v; scope.append(o); });
-  scope.value = champScope; scope.onchange = e => { e.stopPropagation(); champScope = scope.value; champions(after); };
+  fillScope(scope, champScope); champScope = scope.value;
+  scope.onchange = e => { e.stopPropagation(); champScope = scope.value; champions(after); };
   box.replaceChildren(el("h3", "", "🏆 " + T("Chempionlar", "Чемпионы", "Champions")), scope, select, out);
   try {
     const ids = await top(`p.${champKey}.${key}`, 10);
@@ -3358,6 +3380,7 @@ async function publish(u, raw) {
   for (const per of ["all", "year", "month", "week"]) {
     const o = p[periodKey(per)] = {};
     for (const k of COMBOS) { const i = k.indexOf("_"); o[k] = Number(window.sumTrackerSetsByPeriod?.(tracker, per, new Date(), k.slice(0, i), k.slice(i + 1), pr)) || 0; }
+    Object.assign(o, periodSections(tracker, per, new Date()));
   }
   const now = new Date(), past = [];
   for (let i = 1; i < 12; i++) past.push(["month", new Date(now.getFullYear(), now.getMonth() - i, 1)]);
@@ -3365,6 +3388,7 @@ async function publish(u, raw) {
   for (const [per, date] of past) {
     const o = {};
     for (const k of COMBOS) { const i = k.indexOf("_"), v = Number(window.sumTrackerSetsByPeriod?.(tracker, per, date, k.slice(0, i), k.slice(i + 1), pr)) || 0; if (v) o[k] = v; }
+    Object.assign(o, periodSections(tracker, per, date));
     if (Object.keys(o).length) p[per === "year" ? "y" + date.getFullYear() : "m" + day(date).slice(0, 7)] = o;
   }
   const n = String(pr.nickname || pr.name || u);
