@@ -2658,6 +2658,10 @@ FREE|BEPUL|FREE|БЕСПЛАТНО
     try { return JSON.parse(value || "{}"); } catch (_) { return {}; }
   }
 
+  const dirtyKey = (u, k) => "ct_dirty_" + u + "__" + k;
+  const retried = new Set();
+  let warned = false;
+
   function applyCloudSnapshot(username, cloud) {
     if (!cloud) return;
     const trackerStr = typeof cloud.tracker === "string"
@@ -2666,6 +2670,17 @@ FREE|BEPUL|FREE|БЕСПЛАТНО
     const profileStr = typeof cloud.profile === "string"
       ? cloud.profile
       : JSON.stringify(cloud.profile || {});
+
+    let unsynced = false;
+    for (const k of ["calisthenicsTrackerV2", "calisthenicsAthleteProfile"]) {
+      if (!rawGet.call(localStorage, dirtyKey(username, k))) continue;
+      unsynced = true;
+      if (!retried.has(username + k)) {
+        retried.add(username + k);
+        window.__firebaseSyncStorage(username, k, rawGet.call(localStorage, localKey(username, k)));
+      }
+    }
+    if (unsynced) return;
 
     let changed = false;
     const tKey = localKey(username, "calisthenicsTrackerV2");
@@ -2902,11 +2917,18 @@ FREE|BEPUL|FREE|БЕСПЛАТНО
     if (key === "calisthenicsAthleteProfile") field = "profile";
     if (!field) return;
     lastLocalWriteAt = Date.now();
+    const mark = dirtyKey(username, key), token = Date.now() + "-" + Math.random();
+    rawSet.call(localStorage, mark, token);
     syncQueue = syncQueue.then(() =>
       setDoc(doc(fsDb, "ct_data", username), {
         [field]: value, updatedAt: new Date().toISOString()
-      }, { merge: true })
-    ).catch(e => console.error("Firebase saqlash xatosi:", e));
+      }, { merge: true }).then(() => {
+        if (rawGet.call(localStorage, mark) === token) rawRemove.call(localStorage, mark);
+      })
+    ).catch(e => {
+      console.error("Firebase saqlash xatosi:", e);
+      if (!warned) { warned = true; alert("Ma’lumot bulutga saqlanmadi: " + (e.message || e)); }
+    });
   };
 
   const watchData = (next, err) => auth.currentUser?.email === ADMIN_EMAIL
