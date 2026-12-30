@@ -493,6 +493,9 @@ video:not([hidden]){display:block}
  const AUTH_KEY="ct_auth_accounts_v1", ACTIVE_KEY="ct_auth_active_user_v1";
  const proto=Storage.prototype;
  const rawGet=proto.getItem, rawSet=proto.setItem, rawRemove=proto.removeItem;
+ window.__rawStorage={get:rawGet,set:rawSet,remove:rawRemove};
+ // Eski xato qoldirgan ikki marta prefiksli nusxalarni tozalaydi.
+ Object.keys(localStorage).filter(k=>/^ct_user_.+__ct_(user|dirty|base)_/.test(k)).forEach(k=>rawRemove.call(localStorage,k));
  const raw=(k)=>rawGet.call(localStorage,k);
  const put=(k,v)=>rawSet.call(localStorage,k,v);
  const readAuth=()=>{try{return JSON.parse(raw(AUTH_KEY)||'{"users":{}}')}catch(e){return {users:{}}}};
@@ -2642,9 +2645,8 @@ FREE|BEPUL|FREE|БЕСПЛАТНО
   window.__adminLogin = async pass => { try { await signInWithEmailAndPassword(auth, ADMIN_EMAIL, pass); return true; } catch (e) { return false; } };
   window.__signOut = () => signOut(auth);
 
-  const rawGet = Storage.prototype.getItem;
-  const rawSet = Storage.prototype.setItem;
-  const rawRemove = Storage.prototype.removeItem;
+  // Storage.prototype yuqorida almashtirilgan, shuning uchun asl funksiyalarni olamiz.
+  const { get: rawGet, set: rawSet, remove: rawRemove } = window.__rawStorage;
   const ACTIVE_KEY = "ct_auth_active_user_v1";
   const AUTH_KEY = "ct_auth_accounts_v1";
   const localKey = (u, k) => "ct_user_" + u + "__" + k;
@@ -2682,12 +2684,6 @@ FREE|BEPUL|FREE|БЕСПЛАТНО
     return JSON.stringify(local) === JSON.stringify(base) ? cloud : local;
   }
 
-  // Yangilanishdan keyingi birinchi ochilish: hozirgi nusxani boshlang‘ich nuqta qilib olamiz.
-  const startUser = rawGet.call(localStorage, ACTIVE_KEY);
-  if (startUser && !rawGet.call(localStorage, baseKey(startUser)) && !rawGet.call(localStorage, dirtyKey(startUser, TRACKER))) {
-    rawSet.call(localStorage, baseKey(startUser), rawGet.call(localStorage, localKey(startUser, TRACKER)) || "{}");
-  }
-
   function refreshUI(username, trackerStr) {
     if (rawGet.call(localStorage, ACTIVE_KEY) !== username) return;
     try {
@@ -2722,6 +2718,10 @@ FREE|BEPUL|FREE|БЕСПЛАТНО
     const profileStr = typeof cloud.profile === "string"
       ? cloud.profile
       : JSON.stringify(cloud.profile || {});
+
+    // Bu qurilmada hali sinxron nuqta yo‘q: eski setlar o‘chib ketmasin, avval bulut bilan birlashtiriladi.
+    const own = rawGet.call(localStorage, localKey(username, TRACKER));
+    if (own && own !== "{}" && !rawGet.call(localStorage, baseKey(username))) rawSet.call(localStorage, dirtyKey(username, TRACKER), "first");
 
     let changed = false, newTracker = null;
     for (const [k, str] of [[TRACKER, trackerStr], ["calisthenicsAthleteProfile", profileStr]]) {
