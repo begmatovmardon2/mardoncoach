@@ -1446,10 +1446,10 @@ function renderCustomCategoryPanels(){
  });
 }
 const monthlyRanks=[
- {name:"Bronze",min:0},{name:"Silver",min:5},{name:"Gold",min:10},
- {name:"Platinum",min:20},{name:"Diamond",min:30},{name:"Pro",min:45},
- {name:"Elite",min:60},{name:"Conqueror",min:80},{name:"Monster",min:100},
- {name:"Legend",min:125},{name:"GOAT",min:150}
+ {name:"Bronze",min:0},{name:"Silver",min:40},{name:"Gold",min:80},
+ {name:"Platinum",min:140},{name:"Diamond",min:220},{name:"Pro",min:320},
+ {name:"Elite",min:450},{name:"Conqueror",min:600},{name:"Monster",min:800},
+ {name:"Legend",min:1000},{name:"GOAT",min:1500}
 ];
 function renderMonthlyRank(){
  const now=new Date();
@@ -1458,7 +1458,7 @@ function renderMonthlyRank(){
  let index=0;
  monthlyRanks.forEach((r,i)=>{if(total>=r.min)index=i;});
  const rank=monthlyRanks[index].name;
- const next=index===10?150:monthlyRanks[index+1].min;
+ const next=index===10?1500:monthlyRanks[index+1].min;
  const previous=monthlyRanks[index].min;
  const progress=index===10?1:Math.max(0,Math.min(1,(total-previous)/(next-previous)));
  const rankLooks={
@@ -1485,7 +1485,7 @@ function renderMonthlyRank(){
  card.querySelector(".eyebrow").textContent=words[0];card.querySelector(".rank-note").textContent=words[1];
  $("rankEmblem").textContent=look.emoji;
  $("rankSetCount").textContent=total+" sets";
- $("rankSetGoal").textContent=index===10?"150 / 150 sets":total+" / "+next+" sets";
+ $("rankSetGoal").textContent=index===10?"1500 / 1500 sets":total+" / "+next+" sets";
  $("rankProgressFill").style.width=(progress*100)+"%";
 }
 let selectedRankPeriod="all";
@@ -3154,11 +3154,11 @@ const app = await wait(), auth = getAuth(app), db = getFirestore(app);
 const T = (uz, ru, en) => ({ ru, en }[(document.documentElement.lang || "uz").slice(0, 2)] || uz);
 let me = null, users = {}, social = {}, follows = [], stops = [], view = null, chatStop = null, current = null;
 
-const COL = {10:["#cd7f32",0],100:["#ff7a1a",1],250:["#c9d4e3",1],500:["#00c2ff",2],1000:["#00e676",2],2500:["#2979ff",3],5000:["#b44cff",3],10000:["#ff2bd6",4],15000:["#ffd400",4],20000:["#ff9100",4],25000:["#ff1744",4]};
+const COL = {40:["#cd7f32",0],80:["#ff7a1a",1],140:["#c9d4e3",1],220:["#00c2ff",2],320:["#00e676",2],450:["#2979ff",3],600:["#b44cff",3],800:["#ff2bd6",4],1000:["#ffd400",4],1500:["#ff9100",4],2000:["#ff1744",4]};
 const list = (key, names, nums) => names.map((n, i) => ({ id: key + i, key, name: n, need: nums[i] }));
 const five = p => ["Rookie","Fighter","Pro","Master","Titan"].map(x => p + " " + x);
-const N = [10,100,500,1000,2500];
-const TITLES = [...list("all", ["Starter","Fighter","Athlete","Pro Athlete","Beast","Warrior","Master","Titan","Elite","Elite Champion","Legend"], [10,100,250,500,1000,2500,5000,10000,15000,20000,25000]),
+const N = [80,220,450,800,1500];
+const TITLES = [...list("all", ["Starter","Fighter","Athlete","Pro Athlete","Beast","Warrior","Master","Titan","Elite","Elite Champion","Legend"], [40,80,140,220,320,450,600,800,1000,1500,2000]),
   ...list("gym", five("Gym"), N), ...list("planche", five("Planche"), N), ...list("front", five("Front"), N),
   ...list("static", ["Static Athlete","Static Pro","Static Master","Static Legend"], N.slice(1))];
 const SCOPE = { all:["all","all"], gym:["gym","all"], planche:["workout","planche"], front:["workout","front"] };
