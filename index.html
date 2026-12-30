@@ -3318,13 +3318,13 @@ async function champions(after) {
   scope.value = champScope; scope.onchange = e => { e.stopPropagation(); champScope = scope.value; champions(after); };
   box.replaceChildren(el("h3", "", "🏆 " + T("Chempionlar", "Чемпионы", "Champions")), scope, select, out);
   try {
-    const ids = await top(`p.${champKey}.${key}`, 3);
+    const ids = await top(`p.${champKey}.${key}`, 10);
     if (mine !== champTicket) return;
     const win = ids.filter(u => users[u]?.p?.[champKey]?.[key] > 0);
     if (!win.length) out.textContent = T("Hozircha chempion yo‘q.", "Пока нет чемпионов.", "No champions yet.");
     win.forEach((u, i) => {
             const row = el("div", "cursor:pointer;margin:6px 0", null, () => profile(u)); row.className = "global-rank-row";
-      const pos = el("div", "", ["🥇","🥈","🥉"][i]); pos.className = "global-rank-position";
+      const pos = el("div", "", ["🥇","🥈","🥉"][i] || i + 1); pos.className = "global-rank-position";
       const who = el("div", "display:flex;align-items:center;gap:8px"); who.className = "global-rank-user"; who.append(face(u, 34), el("b", "", name(u)));
       const n = el("div", "", users[u].p[champKey][key] + " set"); n.className = "global-rank-total";
       row.append(pos, who, n); out.append(row);
