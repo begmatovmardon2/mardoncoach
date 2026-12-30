@@ -3159,14 +3159,31 @@ const list = (key, names, nums) => names.map((n, i) => ({ id: key + i, key, name
 const five = p => ["Rookie","Fighter","Pro","Master","Titan"].map(x => p + " " + x);
 const N = [80,220,450,800,1500];
 const TITLES = [...list("all", ["Starter","Fighter","Athlete","Pro Athlete","Beast","Warrior","Master","Titan","Elite","Elite Champion","Legend"], [40,80,140,220,320,450,600,800,1000,1500,2000]),
-  ...list("gym", five("Gym"), N), ...list("planche", five("Planche"), N), ...list("front", five("Front"), N),
+  ...list("alone", five("Alone"), N),
   ...list("static", ["Static Athlete","Static Pro","Static Master","Static Legend"], N.slice(1))];
-const SCOPE = { all:["all","all"], gym:["gym","all"], planche:["workout","planche"], front:["workout","front"] };
-const KEY = { all:"all_all", gym:"gym_all", planche:"workout_planche", front:"workout_front" };
+// har bir bo‘limning o‘z titullari: yangi bo‘lim ochilsa, o‘zi qo‘shiladi
+function addSections(names) {
+  names.forEach(n => {
+    const low = String(n || "").trim().toLowerCase(), key = "s:" + low;
+    if (!low || TITLES.some(t => t.key === key)) return;
+    TITLES.push(...list(key, five(String(n).trim().replace(/^./, c => c.toUpperCase())), N));
+  });
+}
+const loadSections = async () => { try { addSections(((await window.__wa?.get())?.els || []).map(e => e.name)); } catch (e) { console.error(e); } };
+function sectionTotals(tracker) {
+  const sec = {}; let alone = 0;
+  const add = (n, v) => { const k = n.trim().toLowerCase(); if (k && v > 0) sec[k] = (sec[k] || 0) + v; };
+  Object.values(tracker || {}).forEach(d => {
+    Object.entries(d?.sets?.academy || {}).forEach(([k, v]) => { const n = Number(v) || 0; if (k.startsWith("Qo‘shimcha · ")) alone += n; else add(k.split(" · ")[0], n); });
+    [["Planche", "planche"], ["Front Lever", "front"]].forEach(([n, g]) => add(n, Object.values(d?.sets?.[g] || {}).reduce((a, v) => a + (Number(v) || 0), 0)));
+  });
+  return { sec, alone };
+}
 function totals(u) {
-  const p = users[u]?.p?.all || {}, out = {};
-  for (const k in KEY) out[k] = p[KEY[k]] || 0;
-  out.static = Math.min(out.planche, out.front);
+  const p = users[u]?.p || {}, sec = p.sec || {};
+  addSections(Object.keys(sec));
+  const out = { all: p.all?.all_all || 0, alone: p.alone || 0, static: Math.min(sec["planche"] || 0, sec["front lever"] || 0) };
+  TITLES.forEach(t => { if (t.key.startsWith("s:")) out[t.key] = sec[t.key.slice(2)] || 0; });
   return out;
 }
 const titleIds = u => { const x = users[u]; return Array.isArray(x?.titles) ? x.titles : x?.title ? [x.title] : []; };
@@ -3207,7 +3224,7 @@ function people(box, title, ids, open) {
   ids.forEach(u => { const r = el("div", "display:flex;gap:10px;align-items:center;padding:8px;cursor:pointer", null, () => open(u)); r.append(face(u, 36), el("b", "", name(u))); box.append(r); });
 }
 async function profile(u) {
-  await load([u], true);
+  await Promise.all([load([u], true), loadSections()]);
   if (!users[u]) return;
   const box = sheet(), p = users[u], picked = chosen(u), sum = totals(u);
   if (u !== me) current = u;
@@ -3351,6 +3368,7 @@ async function publish(u, raw) {
     if (Object.keys(o).length) p[per === "year" ? "y" + date.getFullYear() : "m" + day(date).slice(0, 7)] = o;
   }
   const n = String(pr.nickname || pr.name || u);
+  Object.assign(p, sectionTotals(tracker));
   const card = { name: n, nameLower: n.toLowerCase(), thumb: await small(pr.avatar), height: pr.height || "", weight: pr.weight || "", p };
   const sig = JSON.stringify(card); if (seen[u] === sig) return; seen[u] = sig;
   await setDoc(doc(db, "ct_public", u), card, { mergeFields: Object.keys(card) });
@@ -3372,6 +3390,7 @@ onAuthStateChanged(auth, user => {
   stops.forEach(f => f()); stops = []; close(); users = {}; follows = []; seen = {}; topCache.clear(); window.__cloudMonth = undefined;
   me = user?.email?.endsWith("@ct-users.app") ? user.email.split("@")[0] : null;
   if (!user) return;
+  loadSections();
   const fail2 = e => console.error(e);
   if (me) stops.push(onSnapshot(doc(db, "ct_data", me), d => { if (d.exists()) publish(me, d.data()).then(rank).catch(fail2); }, fail2));
     setTimeout(rank, 1500);
